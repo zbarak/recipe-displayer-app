@@ -1,11 +1,20 @@
 'use client'
 
-import { Hand, Leaf, MilkOff, Timer, WheatOff, type LucideIcon } from 'lucide-react'
+import { Candy, Cherry, Hand, Leaf, MilkOff, Timer, WheatOff, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-export type QuickFilterTag = 'No Mixer' | 'Vegan' | 'Dairy-Free' | 'Gluten-Free' | 'Quick Recipes'
+export type QuickFilterTag =
+  | 'No Mixer'
+  | 'Vegan'
+  | 'Dairy-Free'
+  | 'Gluten-Free'
+  | 'Quick Recipes'
+  | 'Chocolate'
+  | 'Fruits'
 
 export const QUICK_FILTERS: { tag: QuickFilterTag; label: string }[] = [
+  { tag: 'Chocolate', label: 'Chocolate' },
+  { tag: 'Fruits', label: 'Fruits' },
   { tag: 'No Mixer', label: 'No Mixer' },
   { tag: 'Vegan', label: 'Vegan' },
   { tag: 'Dairy-Free', label: 'Dairy-Free' },
@@ -14,6 +23,8 @@ export const QUICK_FILTERS: { tag: QuickFilterTag; label: string }[] = [
 ]
 
 const icons: Record<QuickFilterTag, LucideIcon> = {
+  'Chocolate': Candy,
+  'Fruits': Cherry,
   'No Mixer': Hand,
   'Vegan': Leaf,
   'Dairy-Free': MilkOff,
