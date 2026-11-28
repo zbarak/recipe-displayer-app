@@ -36,6 +36,65 @@ function WavyUnderline() {
   )
 }
 
+function HeroIllustrations() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none select-none absolute inset-y-0 right-0 z-0 w-1/2 overflow-visible"
+    >
+      {/* Wheat stalks in top-right open hero corner */}
+      <img
+        src="/illustrations/wheat.webp"
+        alt=""
+        className="absolute -top-2 right-0 w-22 rotate-6 opacity-[0.25] sm:top-0 sm:right-2 sm:w-30 sm:opacity-[0.27] lg:right-6 lg:w-34"
+      />
+      {/* Balloon whisk nestled beside wheat */}
+      <img
+        src="/illustrations/whisk.webp"
+        alt=""
+        className="absolute top-22 right-2 w-17 -rotate-12 opacity-[0.22] sm:top-3 sm:right-34 sm:w-25 sm:opacity-[0.26] lg:right-46 lg:w-28"
+      />
+      {/* Scored sourdough loaf in wide desktop hero space */}
+      <img
+        src="/illustrations/loaf.webp"
+        alt=""
+        className="absolute top-8 right-66 hidden w-32 rotate-6 opacity-[0.24] md:block lg:right-84 lg:w-36"
+      />
+    </div>
+  )
+}
+
+function FooterIllustrations() {
+  return (
+    <div
+      aria-hidden="true"
+      dir="ltr"
+      className="pointer-events-none select-none mt-4 flex items-end justify-around gap-4 px-2 pt-2 opacity-[0.25] sm:px-8 sm:opacity-[0.27]"
+    >
+      <img
+        src="/illustrations/jam.webp"
+        alt=""
+        className="w-18 -rotate-6 sm:w-23"
+      />
+      <img
+        src="/illustrations/loaf.webp"
+        alt=""
+        className="w-22 rotate-3 md:hidden"
+      />
+      <img
+        src="/illustrations/honey.webp"
+        alt=""
+        className="w-18 rotate-6 sm:w-23"
+      />
+      <img
+        src="/illustrations/teapot.webp"
+        alt=""
+        className="w-22 -rotate-6 sm:w-28"
+      />
+    </div>
+  )
+}
+
 type DiscoverFeedProps = {
   isHomeView: boolean
   folders: CategoryFolder[]
@@ -90,228 +149,234 @@ export function DiscoverFeed({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-7 px-4 pt-7 pb-10 animate-in fade-in duration-300 sm:px-6 sm:pt-9 lg:gap-9 lg:px-10 lg:py-11">
-      {/* Editorial Hero Header (no top bar — directly on the warm page canvas) */}
-      <div className="flex flex-col gap-4" dir="ltr">
-        {!isHomeView ? (
-          <div>
-            <button
-              type="button"
-              onClick={onBackToFolders}
-              className="inline-flex items-center gap-1.5 rounded-full border border-moss-deep/65 bg-secondary/80 px-3.5 py-1.5 text-sm font-medium text-moss-ink shadow-2xs transition-colors hover:border-moss-deep hover:bg-secondary active:scale-95"
+    <div className="relative min-h-dvh w-full overflow-x-clip">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-7 px-4 pt-7 pb-10 animate-in fade-in duration-300 sm:px-6 sm:pt-9 lg:gap-9 lg:px-10 lg:py-11">
+        {/* Editorial Hero Header (no top bar — directly on the warm page canvas) */}
+        <div className="relative flex flex-col gap-4" dir="ltr">
+          {isHomeView && <HeroIllustrations />}
+
+          {!isHomeView ? (
+            <div className="relative z-10">
+              <button
+                type="button"
+                onClick={onBackToFolders}
+                className="inline-flex items-center gap-1.5 rounded-full border border-moss-deep/65 bg-secondary/80 px-3.5 py-1.5 text-sm font-medium text-moss-ink shadow-2xs transition-colors hover:border-moss-deep hover:bg-secondary active:scale-95"
+              >
+                <ArrowLeft className="size-4" aria-hidden="true" />
+                All folders
+              </button>
+            </div>
+          ) : (
+            <span className="relative z-10 text-[11px] font-bold tracking-[0.18em] text-primary uppercase">
+              Homemade & Tested
+            </span>
+          )}
+
+          <div className="relative z-10 flex flex-col items-start gap-2 text-left">
+            <h1
+              className="font-serif text-[38px] leading-[1.03] font-bold tracking-tight text-rust sm:text-5xl lg:text-[56px]"
+              dir="auto"
             >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              All folders
-            </button>
-          </div>
-        ) : (
-          <span className="text-[11px] font-bold tracking-[0.18em] text-primary uppercase">
-            Homemade & Tested
-          </span>
-        )}
-
-        <div className="flex flex-col items-start gap-2 text-left">
-          <h1
-            className="font-serif text-[38px] leading-[1.03] font-bold tracking-tight text-rust sm:text-5xl lg:text-[56px]"
-            dir="auto"
-          >
-            {isHomeView ? (
-              <>
-                My Recipe
-                <br className="sm:hidden" /> Collection.
-              </>
-            ) : (
-              heading
-            )}
-          </h1>
-          <WavyUnderline />
-          <p className="mt-1 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base" dir="auto">
-            {subheading}
-          </p>
-        </div>
-
-        {/* Action row: Tags dropdown + Mobile search toggle + All recipes shortcut */}
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2 text-left">
-            {filters}
-
-            <button
-              type="button"
-              onClick={toggleMobileSearch}
-              aria-expanded={showSearchInput}
-              aria-controls="feed-mobile-search"
-              className={cn(
-                'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-all active:scale-95 lg:hidden',
-                showSearchInput
-                  ? 'border-primary/50 bg-primary/12 text-rust shadow-xs'
-                  : 'border-moss-deep/65 bg-secondary/85 text-moss-ink shadow-xs hover:border-moss-deep hover:bg-secondary',
-              )}
-            >
-              {showSearchInput ? (
+              {isHomeView ? (
                 <>
-                  <X className="size-3.5" aria-hidden="true" />
-                  <span>Close</span>
+                  My Recipe
+                  <br className="sm:hidden" /> Collection.
                 </>
               ) : (
-                <>
-                  <Search className="size-3.5" aria-hidden="true" />
-                  <span>Search</span>
-                </>
+                heading
               )}
-            </button>
+            </h1>
+            <WavyUnderline />
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base" dir="auto">
+              {subheading}
+            </p>
           </div>
 
-          {isHomeView && totalRecipesCount > 0 && (
-            <button
-              type="button"
-              onClick={onShowAllRecipes}
-              className="inline-flex items-center gap-1.5 rounded-full border border-moss-deep/55 bg-secondary/65 px-3.5 py-1.5 text-xs font-medium text-moss-ink transition-colors hover:border-moss-deep hover:bg-secondary sm:text-sm"
-            >
-              <LayoutGrid className="size-3.5" aria-hidden="true" />
-              All recipes ({totalRecipesCount})
-            </button>
+          {/* Action row: Tags dropdown + Mobile search toggle + All recipes shortcut */}
+          <div className="relative z-20 mt-1 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 text-left">
+              {filters}
+
+              <button
+                type="button"
+                onClick={toggleMobileSearch}
+                aria-expanded={showSearchInput}
+                aria-controls="feed-mobile-search"
+                className={cn(
+                  'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-all active:scale-95 lg:hidden',
+                  showSearchInput
+                    ? 'border-primary/50 bg-primary/12 text-rust shadow-xs'
+                    : 'border-moss-deep/65 bg-secondary/85 text-moss-ink shadow-xs hover:border-moss-deep hover:bg-secondary',
+                )}
+              >
+                {showSearchInput ? (
+                  <>
+                    <X className="size-3.5" aria-hidden="true" />
+                    <span>Close</span>
+                  </>
+                ) : (
+                  <>
+                    <Search className="size-3.5" aria-hidden="true" />
+                    <span>Search</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {isHomeView && totalRecipesCount > 0 && (
+              <button
+                type="button"
+                onClick={onShowAllRecipes}
+                className="inline-flex items-center gap-1.5 rounded-full border border-moss-deep/55 bg-secondary/65 px-3.5 py-1.5 text-xs font-medium text-moss-ink transition-colors hover:border-moss-deep hover:bg-secondary sm:text-sm"
+              >
+                <LayoutGrid className="size-3.5" aria-hidden="true" />
+                All recipes ({totalRecipesCount})
+              </button>
+            )}
+          </div>
+
+          {showSearchInput && (
+            <div className="relative z-20 animate-in fade-in slide-in-from-top-1 duration-200 lg:hidden">
+              <label htmlFor="feed-mobile-search" className="sr-only">
+                Search recipes, tags, or categories
+              </label>
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  id="feed-mobile-search"
+                  type="search"
+                  dir="auto"
+                  autoFocus
+                  value={query}
+                  onChange={(e) => onQueryChange(e.target.value)}
+                  placeholder="Search recipes, tags…"
+                  className="h-11 rounded-full border-moss-deep/65 bg-card pl-10 text-base shadow-xs"
+                />
+              </div>
+            </div>
           )}
         </div>
 
-        {showSearchInput && (
-          <div className="animate-in fade-in slide-in-from-top-1 duration-200 lg:hidden">
-            <label htmlFor="feed-mobile-search" className="sr-only">
-              Search recipes, tags, or categories
-            </label>
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                id="feed-mobile-search"
-                type="search"
-                dir="auto"
-                autoFocus
-                value={query}
-                onChange={(e) => onQueryChange(e.target.value)}
-                placeholder="Search recipes, tags…"
-                className="h-11 rounded-full border-moss-deep/65 bg-card pl-10 text-base shadow-xs"
-              />
-            </div>
-          </div>
-        )}
-      </div>
+        {isHomeView ? (
+          <>
+            {/* Category Folders Section */}
+            <section aria-labelledby="folders-heading" className="flex flex-col gap-4 sm:gap-5">
+              <div className="flex items-center gap-3 pb-1" dir="ltr">
+                <span className="flex size-7 items-center justify-center rounded-lg border border-moss/80 bg-secondary/80 text-moss-ink">
+                  <FolderOpen className="size-4" aria-hidden="true" />
+                </span>
+                <h2
+                  id="folders-heading"
+                  className="font-serif text-xl font-bold text-rust lg:text-2xl"
+                >
+                  Recipe Folders
+                </h2>
+                <span className="rounded-full border border-moss/80 bg-secondary/85 px-2.5 py-0.5 text-xs font-semibold text-moss-ink tabular-nums">
+                  {folders.length}
+                </span>
+                <span className="h-px flex-1 bg-gradient-to-r from-moss via-border to-transparent" aria-hidden="true" />
+              </div>
 
-      {isHomeView ? (
-        <>
-          {/* Category Folders Section */}
-          <section aria-labelledby="folders-heading" className="flex flex-col gap-4 sm:gap-5">
+              <div className="grid grid-cols-2 gap-3.5 sm:gap-5 xl:grid-cols-3">
+                {folders.map((folder, index) => (
+                  <CategoryFolderCard
+                    key={folder.name}
+                    name={folder.name}
+                    count={folder.count}
+                    index={index}
+                    previewImages={folder.previewImages}
+                    onOpen={() => onSelectCategory(folder.name)}
+                  />
+                ))}
+              </div>
+            </section>
+
+            {/* Recently Viewed Section */}
+            {recentRecipes.length > 0 && (
+              <section
+                aria-labelledby="recent-heading"
+                className="mt-2 flex flex-col gap-4 sm:gap-5"
+              >
+                <div className="flex items-center gap-3 pb-1" dir="ltr">
+                  <span className="flex size-7 items-center justify-center rounded-lg border border-moss/80 bg-secondary/80 text-moss-ink">
+                    <Clock className="size-4" aria-hidden="true" />
+                  </span>
+                  <h2
+                    id="recent-heading"
+                    className="font-serif text-xl font-bold text-rust lg:text-2xl"
+                  >
+                    Recently Viewed
+                  </h2>
+                  <span className="rounded-full border border-moss/80 bg-secondary/85 px-2.5 py-0.5 text-xs font-semibold text-moss-ink tabular-nums">
+                    {recentRecipes.length}
+                  </span>
+                  <span className="h-px flex-1 bg-gradient-to-r from-moss via-border to-transparent" aria-hidden="true" />
+                  <button
+                    type="button"
+                    onClick={onClearRecent}
+                    className="text-xs font-medium text-moss-ink/80 transition-colors hover:text-rust hover:underline"
+                  >
+                    Clear
+                  </button>
+                </div>
+
+                <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6 xl:grid-cols-3">
+                  {recentRecipes.map((recipe) => (
+                    <li key={recipe.id}>
+                      <RecipeCard recipe={recipe} onOpen={onOpen} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <FooterIllustrations />
+          </>
+        ) : (
+          /* Opened Folder / Filtered Recipes Section */
+          <section aria-labelledby="feed-heading" className="flex flex-col gap-4 lg:gap-5">
             <div className="flex items-center gap-3 pb-1" dir="ltr">
-              <span className="flex size-7 items-center justify-center rounded-lg border border-moss/80 bg-secondary/80 text-moss-ink">
-                <FolderOpen className="size-4" aria-hidden="true" />
-              </span>
               <h2
-                id="folders-heading"
+                id="feed-heading"
                 className="font-serif text-xl font-bold text-rust lg:text-2xl"
               >
-                Recipe Folders
+                Recipes
               </h2>
-              <span className="rounded-full border border-moss/80 bg-secondary/85 px-2.5 py-0.5 text-xs font-semibold text-moss-ink tabular-nums">
-                {folders.length}
+              <span
+                className="rounded-full border border-moss/80 bg-secondary/85 px-2.5 py-0.5 text-xs font-semibold text-moss-ink tabular-nums"
+                aria-live="polite"
+              >
+                {recipes.length}
               </span>
               <span className="h-px flex-1 bg-gradient-to-r from-moss via-border to-transparent" aria-hidden="true" />
             </div>
 
-            <div className="grid grid-cols-2 gap-3.5 sm:gap-5 xl:grid-cols-3">
-              {folders.map((folder, index) => (
-                <CategoryFolderCard
-                  key={folder.name}
-                  name={folder.name}
-                  count={folder.count}
-                  index={index}
-                  previewImages={folder.previewImages}
-                  onOpen={() => onSelectCategory(folder.name)}
-                />
-              ))}
-            </div>
-          </section>
-
-          {/* Recently Viewed Section */}
-          {recentRecipes.length > 0 && (
-            <section
-              aria-labelledby="recent-heading"
-              className="mt-2 flex flex-col gap-4 sm:gap-5"
-            >
-              <div className="flex items-center gap-3 pb-1" dir="ltr">
-                <span className="flex size-7 items-center justify-center rounded-lg border border-moss/80 bg-secondary/80 text-moss-ink">
-                  <Clock className="size-4" aria-hidden="true" />
-                </span>
-                <h2
-                  id="recent-heading"
-                  className="font-serif text-xl font-bold text-rust lg:text-2xl"
-                >
-                  Recently Viewed
-                </h2>
-                <span className="rounded-full border border-moss/80 bg-secondary/85 px-2.5 py-0.5 text-xs font-semibold text-moss-ink tabular-nums">
-                  {recentRecipes.length}
-                </span>
-                <span className="h-px flex-1 bg-gradient-to-r from-moss via-border to-transparent" aria-hidden="true" />
-                <button
-                  type="button"
-                  onClick={onClearRecent}
-                  className="text-xs font-medium text-moss-ink/80 transition-colors hover:text-rust hover:underline"
-                >
-                  Clear
-                </button>
+            {recipes.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-moss-deep/70 bg-secondary/35 px-6 py-16 text-center">
+                <SearchX className="size-8 text-moss-ink/70" aria-hidden="true" />
+                <p className="font-serif text-xl font-bold text-rust">{emptyTitle}</p>
+                <p className="max-w-xs text-sm text-pretty text-muted-foreground">
+                  {emptyDescription}
+                </p>
+                <Button variant="outline" onClick={onReset} className="mt-2 border-moss-deep/70 bg-card">
+                  Back to all folders
+                </Button>
               </div>
-
+            ) : (
               <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6 xl:grid-cols-3">
-                {recentRecipes.map((recipe) => (
+                {recipes.map((recipe) => (
                   <li key={recipe.id}>
                     <RecipeCard recipe={recipe} onOpen={onOpen} />
                   </li>
                 ))}
               </ul>
-            </section>
-          )}
-        </>
-      ) : (
-        /* Opened Folder / Filtered Recipes Section */
-        <section aria-labelledby="feed-heading" className="flex flex-col gap-4 lg:gap-5">
-          <div className="flex items-center gap-3 pb-1" dir="ltr">
-            <h2
-              id="feed-heading"
-              className="font-serif text-xl font-bold text-rust lg:text-2xl"
-            >
-              Recipes
-            </h2>
-            <span
-              className="rounded-full border border-moss/80 bg-secondary/85 px-2.5 py-0.5 text-xs font-semibold text-moss-ink tabular-nums"
-              aria-live="polite"
-            >
-              {recipes.length}
-            </span>
-            <span className="h-px flex-1 bg-gradient-to-r from-moss via-border to-transparent" aria-hidden="true" />
-          </div>
-
-          {recipes.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-moss-deep/70 bg-secondary/35 px-6 py-16 text-center">
-              <SearchX className="size-8 text-moss-ink/70" aria-hidden="true" />
-              <p className="font-serif text-xl font-bold text-rust">{emptyTitle}</p>
-              <p className="max-w-xs text-sm text-pretty text-muted-foreground">
-                {emptyDescription}
-              </p>
-              <Button variant="outline" onClick={onReset} className="mt-2 border-moss-deep/70 bg-card">
-                Back to all folders
-              </Button>
-            </div>
-          ) : (
-            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6 xl:grid-cols-3">
-              {recipes.map((recipe) => (
-                <li key={recipe.id}>
-                  <RecipeCard recipe={recipe} onOpen={onOpen} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+            )}
+          </section>
+        )}
+      </div>
     </div>
   )
 }
