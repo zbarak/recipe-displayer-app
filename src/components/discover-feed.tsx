@@ -15,15 +15,15 @@ export type CategoryFolder = {
   previewImages: string[]
 }
 
-function WavyUnderline() {
+function WavyUnderline({ className, width = 124 }: { className?: string; width?: number }) {
   return (
     <svg
-      width="124"
+      width={width}
       height="10"
       viewBox="0 0 124 10"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="mt-1 text-moss-deep"
+      className={cn('text-moss-deep', className)}
       aria-hidden="true"
     >
       <path
@@ -36,60 +36,74 @@ function WavyUnderline() {
   )
 }
 
-function HeroIllustrations() {
+function ClosingSquiggle() {
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none select-none absolute inset-y-0 right-0 z-0 w-1/2 overflow-visible"
-    >
-      {/* Wheat stalks in top-right open hero corner */}
-      <img
-        src="/illustrations/wheat.webp"
-        alt=""
-        className="absolute -top-2 right-0 w-22 rotate-6 opacity-[0.25] sm:top-0 sm:right-2 sm:w-30 sm:opacity-[0.27] lg:right-6 lg:w-34"
-      />
-      {/* Balloon whisk nestled beside wheat */}
-      <img
-        src="/illustrations/whisk.webp"
-        alt=""
-        className="absolute top-22 right-2 w-17 -rotate-12 opacity-[0.22] sm:top-3 sm:right-34 sm:w-25 sm:opacity-[0.26] lg:right-46 lg:w-28"
-      />
-      {/* Scored sourdough loaf in wide desktop hero space */}
-      <img
-        src="/illustrations/loaf.webp"
-        alt=""
-        className="absolute top-8 right-66 hidden w-32 rotate-6 opacity-[0.24] md:block lg:right-84 lg:w-36"
-      />
+    <div aria-hidden="true" className="mt-6 flex items-center justify-center pt-4 pb-2">
+      <svg
+        width="172"
+        height="12"
+        viewBox="0 0 172 12"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="text-moss-deep"
+      >
+        <path
+          d="M2 6C10.5 1.5 19 10.5 27.5 6C36 1.5 44.5 10.5 53 6C61.5 1.5 70 10.5 78.5 6C87 1.5 95.5 10.5 104 6C112.5 1.5 121 10.5 129.5 6C138 1.5 146.5 10.5 155 6C161 2.8 166 3.5 170 5.5"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+      </svg>
     </div>
   )
 }
 
-function FooterIllustrations() {
+function LandingBackdropIllustrations() {
   return (
     <div
       aria-hidden="true"
-      dir="ltr"
-      className="pointer-events-none select-none mt-4 flex items-end justify-around gap-4 px-2 pt-2 opacity-[0.25] sm:px-8 sm:opacity-[0.27]"
+      className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
     >
+      {/* Top-left: Tilted balloon whisk behind/near the left side of the hero */}
       <img
-        src="/illustrations/jam.webp"
+        src="/illustrations/whisk.webp"
         alt=""
-        className="w-18 -rotate-6 sm:w-23"
+        className="absolute top-3 left-2 w-20 -rotate-[28deg] opacity-[0.17] sm:top-5 sm:left-8 sm:w-26 sm:opacity-[0.20] lg:left-12 lg:w-30"
       />
+
+      {/* Top-right: Wheat stalks tilted further to the right */}
+      <img
+        src="/illustrations/wheat.webp"
+        alt=""
+        className="absolute top-9 right-1 w-24 rotate-[16deg] opacity-[0.22] sm:top-10 sm:right-6 sm:w-32 sm:opacity-[0.25] lg:right-14 lg:w-36"
+      />
+
+      {/* Upper-middle: Sourdough loaf drifting organically behind the top folder edge */}
       <img
         src="/illustrations/loaf.webp"
         alt=""
-        className="w-22 rotate-3 md:hidden"
+        className="absolute top-[245px] right-[14%] w-28 -rotate-[14deg] opacity-[0.18] sm:top-[265px] sm:right-[22%] sm:w-36 sm:opacity-[0.21]"
       />
+
+      {/* Mid-left: Gingham jam jar peeking out along the left side */}
       <img
-        src="/illustrations/honey.webp"
+        src="/illustrations/jam.webp"
         alt=""
-        className="w-18 rotate-6 sm:w-23"
+        className="absolute top-[47%] -left-2 w-22 rotate-[14deg] opacity-[0.19] sm:left-3 sm:w-28 sm:opacity-[0.22] lg:left-8 lg:w-32"
       />
+
+      {/* Lower-right: Teapot peeking out lower down on the right */}
       <img
         src="/illustrations/teapot.webp"
         alt=""
-        className="w-22 -rotate-6 sm:w-28"
+        className="absolute top-[69%] -right-3 w-26 -rotate-[15deg] opacity-[0.19] sm:right-4 sm:w-34 sm:opacity-[0.22] lg:right-12 lg:w-38"
+      />
+
+      {/* Lower-left-center: Honey pot spaced organically near the bottom */}
+      <img
+        src="/illustrations/honey.webp"
+        alt=""
+        className="absolute bottom-14 left-[12%] w-22 rotate-[12deg] opacity-[0.19] sm:bottom-16 sm:left-[20%] sm:w-28 sm:opacity-[0.22]"
       />
     </div>
   )
@@ -150,11 +164,11 @@ export function DiscoverFeed({
 
   return (
     <div className="relative min-h-dvh w-full overflow-x-clip">
+      {isHomeView && <LandingBackdropIllustrations />}
+
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-7 px-4 pt-7 pb-10 animate-in fade-in duration-300 sm:px-6 sm:pt-9 lg:gap-9 lg:px-10 lg:py-11">
         {/* Editorial Hero Header (no top bar — directly on the warm page canvas) */}
         <div className="relative flex flex-col gap-4" dir="ltr">
-          {isHomeView && <HeroIllustrations />}
-
           {!isHomeView ? (
             <div className="relative z-10">
               <button
@@ -186,7 +200,7 @@ export function DiscoverFeed({
                 heading
               )}
             </h1>
-            <WavyUnderline />
+            <WavyUnderline className="mt-1" />
             <p className="mt-1 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base" dir="auto">
               {subheading}
             </p>
@@ -333,7 +347,7 @@ export function DiscoverFeed({
               </section>
             )}
 
-            <FooterIllustrations />
+            <ClosingSquiggle />
           </>
         ) : (
           /* Opened Folder / Filtered Recipes Section */
