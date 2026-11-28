@@ -26,15 +26,15 @@ export function BatchScaler({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-xs sm:p-4">
-      <div className="flex items-center gap-2 text-sm font-medium">
-        <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-moss-deep/65 bg-secondary/65 p-3 shadow-xs sm:p-4">
+      <div className="flex items-center gap-2 text-sm font-semibold text-moss-ink">
+        <span className="flex size-8 items-center justify-center rounded-lg border border-moss/80 bg-card text-rust shadow-2xs">
           <Scale className="size-4" aria-hidden="true" />
         </span>
         {labels.batch}
       </div>
       <div
-        className="flex items-center gap-1 rounded-xl bg-muted p-1"
+        className="flex items-center gap-1 rounded-xl border border-moss/80 bg-card/80 p-1"
         role="radiogroup"
         aria-label={labels.batch}
         dir="ltr"
@@ -52,15 +52,15 @@ export function BatchScaler({
             className={cn(
               'min-w-12 rounded-lg px-3 py-1.5 text-sm font-semibold tabular-nums transition-all',
               scale === value
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground',
+                ? 'bg-rust text-cream shadow-sm'
+                : 'text-moss-ink/80 hover:text-rust',
             )}
           >
             {value}×
           </button>
         ))}
       </div>
-      <label className="flex items-center gap-2 text-sm text-muted-foreground">
+      <label className="flex items-center gap-2 text-sm font-medium text-moss-ink/85">
         <span>{labels.custom}</span>
         <span className="relative" dir="ltr">
           <input
@@ -73,11 +73,11 @@ export function BatchScaler({
             onChange={(e) => handleCustom(e.target.value)}
             placeholder="1.5"
             className={cn(
-              'h-9 w-20 rounded-lg border bg-background pr-6 pl-2.5 text-sm font-semibold text-foreground tabular-nums outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40',
-              isCustom ? 'border-primary' : 'border-input',
+              'h-9 w-20 rounded-lg border bg-card pr-6 pl-2.5 text-sm font-semibold text-foreground tabular-nums outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40',
+              isCustom ? 'border-primary' : 'border-moss-deep/60',
             )}
           />
-          <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-xs text-muted-foreground">
+          <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-xs text-moss-ink/70">
             ×
           </span>
         </span>

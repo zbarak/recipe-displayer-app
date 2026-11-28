@@ -109,8 +109,8 @@ export function DiscoverSidebar({
         </ul>
       </nav>
 
-      <p className="border-t border-sidebar-border px-5 py-4 text-xs text-muted-foreground text-left" dir="ltr">
-        {totalCount} recipes in your notebook
+      <p className="border-t border-dashed border-moss-deep/55 px-5 py-4 font-serif text-sm italic text-moss-ink/85 text-left" dir="ltr">
+        {totalCount} recipes archived in your notebook
       </p>
     </div>
   )

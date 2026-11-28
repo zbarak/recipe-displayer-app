@@ -34,27 +34,33 @@ export function IngredientsCard({
   return (
     <section
       aria-labelledby="ingredients-heading"
-      className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
+      className="relative overflow-hidden rounded-2xl border border-border/90 border-t-[3px] border-t-primary bg-card p-5 shadow-[0_2px_4px_rgba(45,30,24,0.04),0_14px_30px_-20px_rgba(45,30,24,0.22)] sm:p-6"
     >
-      <div className="mb-4 flex items-baseline justify-between gap-2">
-        <h2 id="ingredients-heading" className="font-serif text-2xl font-semibold">
-          {labels.ingredients}
-        </h2>
-        <span className="text-xs text-muted-foreground tabular-nums">
-          <bdi>
-            {checked.size}/{total}
-          </bdi>{' '}
-          {labels.items}
-        </span>
+      {/* Index-card header with double cookbook rule */}
+      <div className="mb-4 border-b-[3px] border-double border-wheat/65 pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="ingredients-heading" className="font-serif text-2xl font-bold text-rust sm:text-[28px]">
+            {labels.ingredients}
+          </h2>
+          <span className="rounded-full border border-moss/80 bg-secondary/85 px-2.5 py-0.5 text-xs font-semibold text-moss-ink tabular-nums">
+            <bdi>
+              {checked.size}/{total}
+            </bdi>{' '}
+            {labels.items}
+          </span>
+        </div>
       </div>
 
       <div className="flex flex-col gap-5">
         {groups.map((group, gi) => (
           <div key={group.section ?? gi}>
             {group.section && (
-              <h3 className="mb-1.5 text-xs font-semibold tracking-wider text-primary uppercase">
-                {group.section}
-              </h3>
+              <div className="mb-2 flex items-center gap-2">
+                <h3 className="text-xs font-bold tracking-wider text-rust uppercase">
+                  {group.section}
+                </h3>
+                <span className="h-px flex-1 bg-wheat/55" aria-hidden="true" />
+              </div>
             )}
             <ul className="flex flex-col">
               {group.items.map((item, ii) => {
@@ -74,7 +80,7 @@ export function IngredientsCard({
                       aria-checked={done}
                       onClick={() => toggle(key)}
                       className={cn(
-                        'group flex w-full items-center gap-2.5 rounded-lg border-b border-dashed border-border/80 px-1 text-start transition-colors last:border-0 hover:bg-muted/60',
+                        'group flex w-full items-center gap-2.5 rounded-lg border-b border-moss/60 px-1.5 text-start transition-colors last:border-0 hover:bg-secondary/35',
                         cookingMode ? 'py-3.5 text-lg' : 'py-2.5 text-[15px]',
                       )}
                     >
@@ -83,7 +89,7 @@ export function IngredientsCard({
                           'flex size-5 shrink-0 items-center justify-center rounded-md border transition-all',
                           done
                             ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-input bg-background group-hover:border-primary/50',
+                            : 'border-moss-deep/75 bg-background group-hover:border-primary/70',
                         )}
                         aria-hidden="true"
                       >
@@ -93,7 +99,7 @@ export function IngredientsCard({
                         {all.length > 0 && (
                           <span
                             className={cn(
-                              'flex shrink-0 flex-col items-start font-semibold text-foreground tabular-nums transition-opacity',
+                              'flex shrink-0 flex-col items-start font-semibold text-rust tabular-nums transition-opacity',
                               done && 'opacity-40',
                             )}
                           >
@@ -106,7 +112,7 @@ export function IngredientsCard({
                               )}
                             </span>
                             {all.slice(1).map((sec, idx) => (
-                              <span key={idx} className="mt-0.5 text-[0.85em] font-normal text-muted-foreground">
+                              <span key={idx} className="mt-0.5 text-[0.85em] font-normal text-moss-ink/80">
                                 <bdi>{formatAmount(sec.val * scale, sec.u || '')}</bdi>
                                 {sec.u && <span className="ms-1">{translateUnit(sec.u, rtl, sec.val * scale)}</span>}
                               </span>

@@ -47,12 +47,12 @@ export function RecipeTopBar({
   const crumbs = recipe.category.split('>').map((c) => c.trim())
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-moss/80 bg-[#e6ece8]/90 backdrop-blur-md">
       <div className="flex h-14 items-center gap-2 px-3 sm:px-6">
         <Button
           variant="ghost"
           size="icon-lg"
-          className="lg:hidden"
+          className="text-moss-ink lg:hidden"
           onClick={onBack}
           aria-label="Back"
         >
@@ -64,13 +64,13 @@ export function RecipeTopBar({
           onClick={onHome}
           aria-label="Go to main landing page"
           title="Main page"
-          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-rust text-cream shadow-sm ring-1 ring-black/10 transition-all hover:bg-rust/90 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <BookOpen className="size-4.5" aria-hidden="true" />
         </button>
 
         <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 sm:block">
-          <ol className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
+          <ol className="flex items-center gap-1.5 truncate text-sm font-medium text-moss-ink/85">
             {crumbs.map((c, i) => (
               <li key={c} className="flex items-center gap-1.5">
                 {i > 0 && <span aria-hidden="true">/</span>}
@@ -127,8 +127,8 @@ export function RecipeTopBar({
             className={cn(
               'h-9 px-3 transition-all',
               cookingMode
-                ? 'bg-primary text-primary-foreground shadow-md ring-4 ring-primary/15'
-                : 'border-border bg-foreground text-background hover:bg-foreground/90',
+                ? 'bg-primary text-primary-foreground shadow-md ring-4 ring-primary/20'
+                : 'border-rust bg-rust text-cream hover:bg-rust/90',
             )}
           >
             <ChefHat />

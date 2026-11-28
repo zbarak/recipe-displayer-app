@@ -110,8 +110,8 @@ export function QuickFilters({ active, counts, onToggle, onClear }: QuickFilters
         className={cn(
           'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-all active:scale-95',
           active.length > 0 || open
-            ? 'border-primary/50 bg-primary/10 text-primary shadow-xs'
-            : 'border-border bg-card text-foreground/85 shadow-xs hover:border-primary/40 hover:bg-muted/50',
+            ? 'border-primary/50 bg-primary/12 text-rust shadow-xs'
+            : 'border-moss-deep/65 bg-secondary/85 text-moss-ink shadow-xs hover:border-moss-deep hover:bg-secondary',
         )}
       >
         <Tag className="size-3.5" aria-hidden="true" />

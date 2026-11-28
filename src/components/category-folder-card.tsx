@@ -1,9 +1,102 @@
-import { ImageOff } from 'lucide-react'
+import { ArrowUpRight, ImageOff } from 'lucide-react'
 import { CategoryIcon } from './category-icon'
+
+export type FolderPalette = {
+  tabBg: string
+  pocketBg: string
+  borderColor: string
+  iconBg: string
+  iconText: string
+  badgeBg: string
+  badgeText: string
+  stripe: string
+}
+
+export const FOLDER_PALETTES: Record<string, FolderPalette> = {
+  'Cookies': {
+    // Wheat (#d7a773)
+    tabBg: '#d7a773',
+    pocketBg: '#f2e4ce',
+    borderColor: '#dcc09b',
+    iconBg: '#fbf2e4',
+    iconText: '#802d20',
+    badgeBg: '#e1e7e3',
+    badgeText: '#2f3e3b',
+    stripe: '#d7a773',
+  },
+  'Cakes & Tarts': {
+    // Peach (#dca791)
+    tabBg: '#dca791',
+    pocketBg: '#f4e0d7',
+    borderColor: '#e2beb0',
+    iconBg: '#fbede7',
+    iconText: '#802d20',
+    badgeBg: '#e1e7e3',
+    badgeText: '#2f3e3b',
+    stripe: '#dca791',
+  },
+  'Breakfast & Pastries': {
+    // Terracotta (#c96148)
+    tabBg: '#c96148',
+    pocketBg: '#efd8d0',
+    borderColor: '#daa394',
+    iconBg: '#faeae5',
+    iconText: '#c96148',
+    badgeBg: '#e1e7e3',
+    badgeText: '#2f3e3b',
+    stripe: '#c96148',
+  },
+  'Breads & Doughs': {
+    // Cool Blue-Moss (#98a6a1 / #c4cac3)
+    tabBg: '#98a6a1',
+    pocketBg: '#dce3e0',
+    borderColor: '#bac4c0',
+    iconBg: '#eef2f0',
+    iconText: '#2f3e3b',
+    badgeBg: '#cfd8d4',
+    badgeText: '#2f3e3b',
+    stripe: '#98a6a1',
+  },
+  'Savory Mains': {
+    // Rust (#802d20)
+    tabBg: '#802d20',
+    pocketBg: '#ead6d0',
+    borderColor: '#cfa99f',
+    iconBg: '#f6e8e4',
+    iconText: '#802d20',
+    badgeBg: '#e1e7e3',
+    badgeText: '#2f3e3b',
+    stripe: '#802d20',
+  },
+  'Soups & Sides': {
+    // Soft Mineral Moss (#b2bdb8 / #c4cac3)
+    tabBg: '#aebab5',
+    pocketBg: '#e1e7e4',
+    borderColor: '#c4cac3',
+    iconBg: '#f1f4f2',
+    iconText: '#2f3e3b',
+    badgeBg: '#d3dcd8',
+    badgeText: '#2f3e3b',
+    stripe: '#aebab5',
+  },
+}
+
+const FALLBACK_LIST = Object.values(FOLDER_PALETTES)
+
+export function getCategoryPalette(name: string, index = 0): FolderPalette {
+  return FOLDER_PALETTES[name] ?? FALLBACK_LIST[index % FALLBACK_LIST.length]
+}
+
+const CARD_TILTS = [
+  '-rotate-3 translate-y-1.5 group-hover:-rotate-6 group-hover:-translate-y-1',
+  'rotate-0 translate-y-0.5 z-10 group-hover:-translate-y-2',
+  'rotate-3 translate-y-1.5 group-hover:rotate-6 group-hover:-translate-y-1',
+]
 
 type CategoryFolderCardProps = {
   name: string
   count: number
+  index?: number
   previewImages: string[]
   onOpen: () => void
 }
@@ -11,10 +104,12 @@ type CategoryFolderCardProps = {
 export function CategoryFolderCard({
   name,
   count,
+  index = 0,
   previewImages,
   onOpen,
 }: CategoryFolderCardProps) {
   const photos = previewImages.filter(Boolean).slice(0, 3)
+  const palette = getCategoryPalette(name, index)
 
   return (
     <button
@@ -23,15 +118,29 @@ export function CategoryFolderCard({
       dir="ltr"
       className="group relative flex flex-col text-start focus-visible:outline-none"
     >
-      {/* Top folder tab */}
+      {/* Color-coded top folder index tab with eyelet dot */}
       <div className="flex items-end">
-        <div className="h-3.5 w-20 rounded-t-xl border border-b-0 border-border/90 bg-secondary transition-colors group-hover:border-primary/30 group-hover:bg-accent sm:h-4 sm:w-24" />
+        <div
+          className="flex h-4 w-22 items-center px-2.5 rounded-t-xl transition-all duration-300 group-hover:w-26 sm:h-4.5 sm:w-26 sm:group-hover:w-30"
+          style={{ backgroundColor: palette.tabBg }}
+        >
+          <span className="size-1.5 rounded-full bg-white/65" aria-hidden="true" />
+        </div>
       </div>
 
       {/* Main folder body */}
-      <div className="relative flex flex-1 flex-col overflow-hidden rounded-2xl rounded-tl-none border border-border/90 bg-secondary/75 shadow-[0_1px_2px_oklch(0.22_0.012_50/0.05),0_10px_26px_-18px_oklch(0.22_0.012_50/0.25)] transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:border-primary/35 group-hover:shadow-[0_2px_4px_oklch(0.22_0.012_50/0.05),0_22px_42px_-20px_oklch(0.22_0.012_50/0.35)] group-focus-visible:ring-2 group-focus-visible:ring-ring group-active:scale-[0.99]">
-        {/* Photo preview pocket */}
-        <div className="relative h-24 w-full overflow-hidden px-2.5 pt-2.5 sm:h-32 sm:px-3.5 sm:pt-3">
+      <div
+        className="relative flex flex-1 flex-col overflow-hidden rounded-2xl rounded-tl-none border shadow-[0_2px_4px_rgba(45,30,24,0.05),0_14px_30px_-18px_rgba(45,30,24,0.22)] transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-[0_6px_14px_rgba(45,30,24,0.07),0_26px_48px_-20px_rgba(45,30,24,0.3)] group-focus-visible:ring-2 group-focus-visible:ring-ring group-active:scale-[0.99]"
+        style={{
+          backgroundColor: palette.pocketBg,
+          borderColor: palette.borderColor,
+        }}
+      >
+        {/* Top accent lip matching the tab */}
+        <div className="h-1 w-full" style={{ backgroundColor: palette.tabBg }} />
+
+        {/* Fanned recipe photo cards peeking out of the folder pocket */}
+        <div className="relative h-26 w-full overflow-hidden px-3 pt-3 sm:h-34 sm:px-4 sm:pt-3.5">
           {photos.length > 0 ? (
             <div
               className="grid h-full gap-1.5 sm:gap-2"
@@ -40,43 +149,64 @@ export function CategoryFolderCard({
               {photos.map((src, idx) => (
                 <div
                   key={src}
-                  className="relative h-full overflow-hidden rounded-t-lg bg-muted shadow-xs ring-1 ring-black/8 transition-transform duration-500 ease-out group-hover:-translate-y-1"
-                  style={{ transitionDelay: `${idx * 35}ms` }}
+                  className={`relative h-full overflow-hidden rounded-t-xl bg-card p-1 pb-0 shadow-sm ring-1 ring-black/8 transition-all duration-500 ease-out ${CARD_TILTS[idx] ?? ''}`}
                 >
                   <img
                     src={src}
                     alt=""
                     loading="lazy"
-                    className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                    className="size-full rounded-t-lg object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                   />
                 </div>
               ))}
             </div>
           ) : (
-            <div className="flex h-full items-center justify-center rounded-t-lg border border-dashed border-border/80 bg-card/50 text-muted-foreground/60">
+            <div className="flex h-full items-center justify-center rounded-t-xl border border-dashed border-border/80 bg-card/60 text-muted-foreground/60">
               <ImageOff className="size-5" aria-hidden="true" />
             </div>
           )}
         </div>
 
-        {/* Front folder pocket */}
-        <div className="relative z-10 flex flex-1 flex-col justify-between gap-2 border-t border-border/80 bg-card p-3.5 shadow-[0_-6px_16px_-10px_oklch(0.22_0.012_50/0.18)] sm:p-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:size-9 sm:rounded-xl">
+        {/* Front folder pocket with stitched inner highlight */}
+        <div
+          className="relative z-20 flex flex-1 flex-col justify-between gap-2.5 border-t bg-card p-3.5 shadow-[0_-10px_20px_-12px_rgba(45,30,24,0.2)] sm:p-4"
+          style={{ borderTopColor: palette.borderColor }}
+        >
+          {/* Subtle stitched cookbook crease */}
+          <div
+            className="pointer-events-none absolute inset-x-3 top-1.5 border-t border-dashed opacity-50"
+            style={{ borderTopColor: palette.borderColor }}
+            aria-hidden="true"
+          />
+
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <span
+              className="flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-black/5 transition-transform duration-300 group-hover:scale-105 sm:size-9 sm:rounded-xl"
+              style={{ backgroundColor: palette.iconBg, color: palette.iconText }}
+            >
               <CategoryIcon name={name} className="size-4 sm:size-4.5" />
             </span>
-            <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
+            <span
+              className="rounded-full border border-moss/70 px-2.5 py-0.5 text-xs font-semibold tabular-nums"
+              style={{ backgroundColor: palette.badgeBg, color: palette.badgeText }}
+            >
               {count}
             </span>
           </div>
 
-          <div>
-            <h3 className="font-serif text-[15px] leading-snug font-semibold text-foreground transition-colors group-hover:text-primary sm:text-lg">
-              {name}
-            </h3>
-            <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">
-              {count === 1 ? '1 recipe' : `${count} recipes`}
-            </p>
+          <div className="flex items-end justify-between gap-1">
+            <div>
+              <h3 className="font-serif text-lg leading-tight font-semibold text-rust transition-colors group-hover:text-primary sm:text-[22px]">
+                {name}
+              </h3>
+              <p className="mt-0.5 hidden font-serif text-sm italic text-muted-foreground sm:block">
+                {count === 1 ? '1 recipe filed' : `${count} recipes filed`}
+              </p>
+            </div>
+            <ArrowUpRight
+              className="size-4 shrink-0 text-moss-deep opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary group-hover:opacity-100"
+              aria-hidden="true"
+            />
           </div>
         </div>
       </div>

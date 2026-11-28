@@ -25,7 +25,7 @@ export function MobileFeedHeader({
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur-xl lg:hidden">
+    <header className="sticky top-0 z-30 border-b border-moss/80 bg-[#e6ece8]/90 backdrop-blur-xl lg:hidden">
       <div className="flex h-16 items-center justify-between gap-3 px-4">
         <AppLogo onClick={onHome} />
         <Button
