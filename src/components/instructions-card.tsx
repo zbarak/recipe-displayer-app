@@ -121,8 +121,23 @@ export function InstructionsCard({
                         {isDone ? <Check className="size-4" /> : stepNumber}
                       </span>
                       <span className="flex flex-1 flex-col gap-3">
-                        {step.title && (
-                          <h4 className="font-semibold text-foreground/90">{step.title}</h4>
+                        {(step.title || (step.wait_time_minutes && step.wait_time_minutes > 0)) && (
+                          <span className="flex flex-wrap items-center gap-2 pt-0.5">
+                            {step.title && (
+                              <h4 className="font-semibold text-foreground/90">{step.title}</h4>
+                            )}
+                            {step.wait_time_minutes && step.wait_time_minutes > 0 ? (
+                              <span className="inline-flex w-fit items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                                <span aria-hidden="true">⏱</span>
+                                <bdi>
+                                  Wait time:{' '}
+                                  {step.wait_time_minutes < 60
+                                    ? `${step.wait_time_minutes} minutes`
+                                    : `${Math.floor(step.wait_time_minutes / 60)} hour${Math.floor(step.wait_time_minutes / 60) > 1 ? 's' : ''}${step.wait_time_minutes % 60 > 0 ? ` ${step.wait_time_minutes % 60} min` : ''}`}
+                                </bdi>
+                              </span>
+                            ) : null}
+                          </span>
                         )}
                         <span
                           className={cn(
@@ -133,12 +148,6 @@ export function InstructionsCard({
                         >
                           {step.text}
                         </span>
-                        {step.wait_time_minutes > 0 && (
-                          <span className="inline-flex items-center gap-1.5 w-fit rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
-                            <span aria-hidden="true">⏱</span> 
-                            Wait time: {step.wait_time_minutes < 60 ? `${step.wait_time_minutes} minutes` : `${Math.floor(step.wait_time_minutes / 60)} hour${Math.floor(step.wait_time_minutes / 60) > 1 ? 's' : ''}${step.wait_time_minutes % 60 > 0 ? ` ${step.wait_time_minutes % 60} min` : ''}`}
-                          </span>
-                        )}
                         {step.image && (
                           <div className="flex flex-wrap justify-center gap-3 w-full">
                             {(Array.isArray(step.image) ? step.image : [step.image])
