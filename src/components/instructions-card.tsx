@@ -124,12 +124,12 @@ export function InstructionsCard({
                         {isDone ? <Check className="size-4" /> : stepNumber}
                       </span>
                       <span className="flex flex-1 flex-col gap-2.5">
-                        {(step.title || (step.wait_time_minutes && step.wait_time_minutes > 0)) && (
+                        {(Boolean(step.title) || (step.wait_time_minutes ?? 0) > 0) && (
                           <span className="flex flex-wrap items-center gap-2 pt-0.5">
-                            {step.title && (
+                            {step.title ? (
                               <h4 className="font-serif text-lg font-semibold text-rust">{step.title}</h4>
-                            )}
-                            {step.wait_time_minutes && step.wait_time_minutes > 0 ? (
+                            ) : null}
+                            {(step.wait_time_minutes ?? 0) > 0 ? (
                               <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-moss-deep/65 bg-secondary/85 px-2.5 py-0.5 text-xs font-medium text-moss-ink">
                                 <span aria-hidden="true">⏱</span>
                                 <bdi>
