@@ -1,41 +1,85 @@
-# Serverless React Recipe Displayer
+# Culinary Notebook — Serverless React Recipe Displayer
 
 ## 1. Project Overview
-This project is a highly customized, future-proof recipe display web application. It utilizes a serverless architecture where a static React frontend dynamically fetches data from a private GitHub repository acting as a headless JSON Content Management System (CMS). The beautiful, modern UI components were initially generated and scaffolded using Vercel's **v0** generative UI tool, and then heavily customized for Right-to-Left (RTL) rendering to natively support Hebrew text alongside English.
+**Culinary Notebook** is a custom, responsive recipe collection web application. It uses a serverless architecture where a static React frontend dynamically fetches recipe data from a private GitHub repository (`my-recipe-data`) acting as a headless JSON Content Management System (CMS).
+
+The interface features an editorial cookbook aesthetic (originally scaffolded with Vercel **v0** and customized extensively) with native bidirectional **Right-to-Left (RTL) Hebrew** and **Left-to-Right (LTR) English** rendering, interactive cooking tools, batch scaling, and URL-synced folder/tag discovery.
+
+---
 
 ## 2. System Architecture & Tech Stack
-* **Frontend Framework:** React 18+ (scaffolded and bundled via Vite).
-* **Language:** JavaScript (JSX) and standard CSS.
-* **Hosting (Frontend):** Vercel (CI/CD connected to the `recipe-displayer-app` GitHub repository).
-* **Backend / Database:** A separate, private GitHub repository (`my-recipe-data`) containing structured `.json` files representing individual recipes (e.g., homemade ice cream bases, baked goods).
-* **Media Hosting:** Cloudinary (image URLs are hardcoded into the JSON files).
-* **Authentication:** GitHub Fine-Grained Personal Access Token (read-only access to the data repository).
-* **Local Environment:** Node.js backend for Vite local development server.
+* **Frontend Framework:** React 19 + Vite 8
+* **Language:** TypeScript (`.tsx` / `.ts`) and JavaScript (`.jsx`)
+* **Styling & UI:** Tailwind CSS v4 (`@tailwindcss/vite`), `@base-ui/react`, `class-variance-authority`, and `lucide-react` icons
+* **Routing & URL State:** `react-router-dom` v7 (query-parameter state for recipes, folders, tags, and search)
+* **Hosting (Frontend):** Vercel (CI/CD connected to the `recipe-displayer-app` GitHub repository)
+* **Backend / Database:** Separate private GitHub repository (`zbarak/my-recipe-data`) storing structured `.json` recipe files and a pre-compiled `_index.json` catalog
+* **Media Hosting:** Cloudinary (image URLs referenced inside each recipe JSON)
+* **Recipe Ingestion Tooling:** Node.js scraper (`scraper/scrape.js`) powered by `@google/genai`, `@mozilla/readability`, and `jsdom`, plus a manual prompt template (`gemini_chat_prompt.md`)
+
+---
 
 ## 3. Repository Ecosystem
-This project spans two separate GitHub repositories:
-1. `recipe-displayer-app`: The React/Vite frontend codebase.
-2. `my-recipe-data`: The static JSON database. Structured categorically (e.g., `/Baking/Sweet/`, `/Ice_Cream/Bases/`).
+This project spans two GitHub repositories:
+1. **`recipe-displayer-app`** (`recipe-displayer` locally): The React/Vite frontend application and recipe scraping utilities.
+2. **`my-recipe-data`**: The JSON recipe database, organized into six top-level category folders alongside a root `_index.json` catalog:
+   * `Breads & Doughs/`
+   * `Breakfast & Pastries/`
+   * `Cakes & Tarts/`
+   * `Cookies/`
+   * `Savory Mains/`
+   * `Soups & Sides/`
+
+---
 
 ## 4. Environment Variables
-The application relies on the following environment variables (stored in a local `.env` file and configured in Vercel for production):
-* `VITE_GITHUB_TOKEN`: The personal access token.
+
+### Frontend (`.env` in project root & Vercel Environment Variables)
+* `VITE_GITHUB_TOKEN`: Fine-grained GitHub Personal Access Token (read-only `Contents` access to `my-recipe-data`)
 * `VITE_GITHUB_REPO_OWNER`: `zbarak`
 * `VITE_GITHUB_REPO_NAME`: `my-recipe-data`
 
-## 5. Current State of the Codebase & API Logic
-The core infrastructure is complete and deployed live. Currently, `src/App.jsx` handles two main tasks:
-1. **Sidebar Discovery / Catalog:** Fetches `_index.json` from the root of `my-recipe-data`, which acts as a lightweight pre-compiled summary of all recipes to quickly build the catalog view without making dozens of API calls.
-2. **Recipe Fetching & Rendering:** When a recipe is clicked, it fetches the specific raw JSON file from GitHub and renders the title, Cloudinary image, tips, mapped ingredients list, mapped instructions list, and trial notes in the main display area.
+> **Security Note:** Because `VITE_*` variables are statically embedded into the client JavaScript bundle by Vite at build time, `VITE_GITHUB_TOKEN` is visible in browser network requests and build assets. Keep the token strictly scoped to read-only access on `my-recipe-data`, or move GitHub fetching behind a serverless `/api` proxy to keep the token server-side.
 
-## 6. Data Structure (The JSON Schema)
-Every recipe in the database strictly follows this standard schema:
+### Recipe Scraper (`scraper/.env`)
+* `GEMINI_API_KEY`: API key used locally by `node scraper/scrape.js <recipe_url>` to extract structured recipe JSON from web pages (never bundled into the frontend).
+
+---
+
+## 5. Application Architecture & Implemented Features
+
+### Data Fetching (`src/App.jsx`)
+1. **Catalog Load:** On startup, fetches `_index.json` from `my-recipe-data` via the GitHub Contents API (`Accept: application/vnd.github.v3.raw`) to populate the browse feed and sidebar without making per-recipe API requests.
+2. **On-Demand Recipe Load:** Watches the `?recipe=<Category/file.json>` URL query parameter and fetches the full recipe JSON when a recipe is opened.
+
+### Discovery & Navigation (`src/CulinaryNotebook.jsx`, `src/components/discover-*`)
+* **Category Folder View:** Home screen displays visual category folder cards (`category-folder-card.tsx`) with recipe counts and up to 3 preview thumbnails.
+* **Sidebar & Responsive Search:** Desktop sidebar (`discover-sidebar.tsx`) and mobile search bar (`discover-feed.tsx`) filter across English titles, Hebrew titles, categories, and tags in real time.
+* **Quick Tag Filters:** Multi-select tag filter menu (`quick-filters.tsx`) with live contextual recipe counts (`Chocolate`, `Fruits`, `No Mixer`, `Vegan`, `Dairy-Free`, `Gluten-Free`, `Quick Recipes`).
+* **Recently Viewed:** Tracks up to 6 recently opened recipes in `localStorage` (`culinary-notebook:recent-recipes`) with a one-click clear action.
+* **Shareable URL State:** Active folder (`?category=`), all-recipes view (`?all=1`), search query (`?q=`), tag filters (`?tag=`), and open recipe (`?recipe=`) are synced with the URL.
+
+### Kitchen & Recipe Experience (`src/components/recipe-*`, `src/lib/recipe-utils.ts`)
+* **Automatic RTL / Hebrew Support:** Detects Hebrew recipes (`isRecipeHebrew`) and switches layout direction (`dir="rtl"`), labels, date formatting (`he-IL`), and singular/plural unit translations (`גרם`, `כוס`/`כוסות`, `כף`/`כפות`, etc.).
+* **Dynamic Batch Scaler (`batch-scaler.tsx`):** `0.5×`, `1×`, and `2×` presets plus a custom multiplier input (`0.1×`–`50×`), with smart fraction rendering (`¼`, `⅓`, `½`, `⅔`, `¾`) for imperial/cup units and rounded decimals for metric units.
+* **Interactive Checklists & Cooking Mode (`ingredients-card.tsx`, `instructions-card.tsx`, `recipe-topbar.tsx`):**
+  * Clickable ingredient checkboxes with checked item counter.
+  * Step-by-step instruction checkboxes with a visual progress bar, reset button, wait-time badges (`⏱`), total wait-time summary, and per-step photos.
+  * **Cooking Mode** toggle enlarges ingredient and step typography and highlights the current active step.
+* **Hero, Prep Notes, Tips & Trial Log (`recipe-hero.tsx`, `trial-notes.tsx`):** Photo gallery switcher, YouTube & original source links, "Before Starting" callout box, collapsible "Tips" drawer, and chronological trial/test notes timeline.
+* **Native Link Sharing (`recipe-topbar.tsx`):** Uses the browser Web Share API (`navigator.share`) with automatic clipboard URL copy fallback.
+
+---
+
+## 6. Data Structure (JSON Schema)
+Every recipe file in `my-recipe-data` follows the schema typed in `src/lib/recipes.ts`:
+
 ```json
 {
-  "title": "String (Supports Hebrew)",
-  "hebrew_title": "String (Optional original Hebrew title)",
+  "title": "String (English title; supports Hebrew)",
+  "hebrew_title": "String (Optional Hebrew title)",
   "description": "String",
-  "category": "String (e.g., 'Cookies', 'Cakes & Tarts')",
+  "category": "String ('Cookies' | 'Cakes & Tarts' | 'Breakfast & Pastries' | 'Breads & Doughs' | 'Savory Mains' | 'Soups & Sides')",
   "tags": ["Array", "of", "Strings"],
   "images": ["Array of Cloudinary URL Strings"],
   "original_url": "String (Optional URL to original source)",
@@ -48,12 +92,12 @@ Every recipe in the database strictly follows this standard schema:
       "items": [
         {
           "name": "String",
-          "metric_amount": Number,
-          "metric_unit": "String",
-          "imperial_amount": Number,
-          "imperial_unit": "String",
-          "amount": Number,
-          "unit": "String"
+          "metric_amount": 400,
+          "metric_unit": "grams",
+          "imperial_amount": 3.25,
+          "imperial_unit": "cups",
+          "amount": 0,
+          "unit": ""
         }
       ]
     }
@@ -65,8 +109,8 @@ Every recipe in the database strictly follows this standard schema:
         {
           "title": "String (optional bold step title)",
           "text": "String representing the step",
-          "wait_time_minutes": Number,
-          "image": ["Array of Strings (optional Cloudinary URLs)"]
+          "wait_time_minutes": 0,
+          "image": ["Array of Cloudinary URL Strings (or single URL string)"]
         }
       ]
     }
@@ -80,19 +124,31 @@ Every recipe in the database strictly follows this standard schema:
 }
 ```
 
-## 7. Upcoming Feature Roadmap (Pending Tasks)
-Future development will focus on the following phases. AI assistants reading this document should provide code to help implement these specific features:
+---
 
-### Phase 1: The Kitchen Experience (Interactive State)
+## 7. Local Development & Scripts
 
-*   **Dynamic Batch Scaler:** Add a state variable for a multiplier (default 1). Create buttons for "0.5x", "1x", and "2x". Dynamically multiply the numeric `{ing.amount}` in the rendering map based on this state.
-*   **Cooking Mode:** Add local state (like a Set) to track clicked instruction steps. When an instruction string is clicked, apply a CSS strikethrough and visual checkmark to track progress.
+```bash
+# Start local Vite dev server
+npm run dev
 
-### Phase 2: Navigation & Organization
+# Build production bundle to dist/
+npm run build
 
-*   **Folder Tree UI:** Refactor the flat sidebar menu into a recursive component that parses the `folder_path` array from the GitHub Tree API data to build a collapsible, nested file-explorer UI.
-*   **Deep Search & Tag Filters:** Add a search bar above the sidebar that actively filters the displayed recipes by checking for substring matches in the title, tags array, and ingredients array.
+# Preview production build locally
+npm run preview
 
-### Phase 3: The Exporter
+# Run ESLint
+npm run lint
 
-*   **HTML Blob Exporter:** Build a "Share" function that takes the currently active JSON object, injects it into a lightweight standalone HTML template string, converts it to a Blob, and triggers a local browser download for offline sharing via mobile.
+# Scrape a recipe URL into structured JSON using Gemini
+cd scraper
+node scrape.js <recipe_url>
+```
+
+---
+
+## 8. Pending Roadmap
+* **HTML Blob Exporter:** Replace the placeholder `exportHtml()` alert in `src/CulinaryNotebook.jsx` with a standalone offline HTML file download for the active recipe.
+* **Server-Side GitHub Proxy:** Move `VITE_GITHUB_TOKEN` behind a Vercel Serverless Function (`/api/...`) so the GitHub PAT is no longer exposed in the client bundle.
+* **Ingredient-Level Search:** Include flattened ingredient keywords in `_index.json` so catalog search can match recipes by ingredient as well as title, category, and tags.

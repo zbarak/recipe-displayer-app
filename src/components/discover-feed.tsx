@@ -60,7 +60,7 @@ function ClosingSquiggle() {
       </svg>
 
       <span className="font-serif text-sm font-semibold tracking-tight whitespace-nowrap text-rust/85 italic sm:text-base">
-        Made and Ate by Zohar
+        Made with Love and Hunger by Zohar
       </span>
 
       <svg
@@ -89,37 +89,35 @@ function LandingBackdropIllustrations() {
       aria-hidden="true"
       className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* Top-right cluster: Wheat stalks + Sourdough bread loaf near it on the right */}
+      {/* Top-right staggered triangle: Wheat (high right), Loaf (offset left & lower), Whisk (well below) */}
       <img
         src="/illustrations/wheat.webp"
         alt=""
-        className="absolute top-4 right-2 w-15 rotate-[14deg] opacity-[0.23] sm:top-6 sm:right-6 sm:w-20 sm:opacity-[0.25] lg:right-12 lg:w-24"
+        className="absolute top-3 right-2 w-12 rotate-[14deg] opacity-[0.23] sm:top-6 sm:right-6 sm:w-20 sm:opacity-[0.25] lg:right-12 lg:w-24"
       />
       <img
         src="/illustrations/loaf.webp"
         alt=""
-        className="absolute top-24 right-1 w-16 -rotate-[10deg] opacity-[0.21] sm:top-16 sm:right-32 sm:w-22 sm:opacity-[0.23] lg:right-44 lg:w-26"
+        className="absolute top-[122px] right-18 w-13 -rotate-[10deg] opacity-[0.21] sm:top-16 sm:right-32 sm:w-22 sm:opacity-[0.23] lg:right-44 lg:w-26"
       />
-
-      {/* Upper-mid right (where bread was): Tilted balloon whisk */}
       <img
         src="/illustrations/whisk.webp"
         alt=""
-        className="absolute top-44 right-3 w-14 -rotate-[24deg] opacity-[0.20] sm:top-44 sm:right-16 sm:w-18 sm:opacity-[0.22] lg:right-28 lg:w-22"
+        className="absolute top-[256px] right-3 w-11 -rotate-[24deg] opacity-[0.20] sm:top-44 sm:right-16 sm:w-18 sm:opacity-[0.22] lg:right-28 lg:w-22"
       />
 
       {/* Mid-left (well below the hero text): Gingham jam jar */}
       <img
         src="/illustrations/jam.webp"
         alt=""
-        className="absolute top-[52%] -left-1 w-15 rotate-[14deg] opacity-[0.19] sm:left-4 sm:w-20 sm:opacity-[0.22] lg:left-8 lg:w-22"
+        className="absolute top-[56%] -left-1 w-14 rotate-[14deg] opacity-[0.19] sm:top-[52%] sm:left-4 sm:w-20 sm:opacity-[0.22] lg:left-8 lg:w-22"
       />
 
       {/* Lower-right: Botanical teapot */}
       <img
         src="/illustrations/teapot.webp"
         alt=""
-        className="absolute top-[74%] -right-2 w-18 -rotate-[14deg] opacity-[0.19] sm:right-5 sm:w-22 sm:opacity-[0.22] lg:right-10 lg:w-26"
+        className="absolute top-[80%] -right-2 w-16 -rotate-[14deg] opacity-[0.19] sm:top-[74%] sm:right-5 sm:w-22 sm:opacity-[0.22] lg:right-10 lg:w-26"
       />
     </div>
   )
@@ -217,7 +215,7 @@ export function DiscoverFeed({
               )}
             </h1>
             <WavyUnderline className="mt-1" />
-            <p className="mt-1 max-w-[16rem] text-sm leading-relaxed text-muted-foreground sm:max-w-md sm:text-base" dir="auto">
+            <p className="mt-1 max-w-[13.5rem] text-sm leading-relaxed text-muted-foreground sm:max-w-md sm:text-base" dir="auto">
               {subheading}
             </p>
           </div>
