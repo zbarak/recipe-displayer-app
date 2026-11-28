@@ -27,7 +27,7 @@ export function DiscoverSidebar({
   onHome,
 }: DiscoverSidebarProps) {
   const items: { name: string | null; label: string; count: number }[] = [
-    { name: null, label: 'All recipes', count: totalCount },
+    { name: null, label: 'All folders', count: totalCount },
     ...categories.map((c) => ({ name: c.name, label: c.name, count: c.count })),
   ]
 

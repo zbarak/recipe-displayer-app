@@ -1,16 +1,30 @@
 'use client'
 
-import { Candy, Cherry, Hand, Leaf, MilkOff, Timer, WheatOff, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  Candy,
+  Check,
+  Cherry,
+  ChevronDown,
+  Hand,
+  Leaf,
+  MilkOff,
+  Tag,
+  Timer,
+  WheatOff,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export type QuickFilterTag =
+  | 'Chocolate'
+  | 'Fruits'
   | 'No Mixer'
   | 'Vegan'
   | 'Dairy-Free'
   | 'Gluten-Free'
   | 'Quick Recipes'
-  | 'Chocolate'
-  | 'Fruits'
 
 export const QUICK_FILTERS: { tag: QuickFilterTag; label: string }[] = [
   { tag: 'Chocolate', label: 'Chocolate' },
@@ -40,52 +54,155 @@ type QuickFiltersProps = {
 }
 
 export function QuickFilters({ active, counts, onToggle, onClear }: QuickFiltersProps) {
+  const [open, setOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+
+    function handlePointerDown(event: PointerEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
+
   return (
-    <div role="group" aria-label="Quick filters" className="w-full">
-      <ul className="flex flex-wrap justify-start gap-3 w-full">
-        {active.length > 0 && (
-          <li className="shrink-0 flex items-center me-2">
-            <button
-              type="button"
-              onClick={onClear}
-              className="text-xs font-medium text-stone-500 hover:text-stone-700 hover:underline"
-            >
-              Clear filters
-            </button>
-          </li>
+    <div ref={containerRef} dir="ltr" className="relative flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className={cn(
+          'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-all active:scale-95',
+          active.length > 0 || open
+            ? 'border-primary/50 bg-primary/10 text-primary shadow-xs'
+            : 'border-border bg-card text-foreground/85 shadow-xs hover:border-primary/40 hover:bg-muted/50',
         )}
-        {QUICK_FILTERS.map(({ tag, label }) => {
-          const Icon = icons[tag]
-          const isActive = active.includes(tag)
-          const count = counts[tag] ?? 0
-          return (
-            <li key={tag} className="shrink-0">
+      >
+        <Tag className="size-3.5" aria-hidden="true" />
+        <span>Tags</span>
+        {active.length > 0 && (
+          <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground tabular-nums">
+            {active.length}
+          </span>
+        )}
+        <ChevronDown
+          className={cn('size-3.5 opacity-70 transition-transform duration-200', open && 'rotate-180')}
+          aria-hidden="true"
+        />
+      </button>
+
+      {/* Show compact removable pills only for currently selected tags */}
+      {active.map((tag) => {
+        const Icon = icons[tag as QuickFilterTag]
+        return (
+          <button
+            key={tag}
+            type="button"
+            onClick={() => onToggle(tag)}
+            aria-label={`Remove ${tag} filter`}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-primary/35 bg-primary/10 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
+          >
+            {Icon && <Icon className="size-3" aria-hidden="true" />}
+            <span>{tag}</span>
+            <X className="size-3 opacity-70" aria-hidden="true" />
+          </button>
+        )
+      })}
+
+      {active.length > 1 && (
+        <button
+          type="button"
+          onClick={onClear}
+          className="px-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
+        >
+          Clear all
+        </button>
+      )}
+
+      {open && (
+        <div
+          role="menu"
+          aria-label="Filter by tags"
+          className="absolute top-full left-0 z-40 mt-2 w-64 rounded-2xl border border-border bg-card p-1.5 shadow-xl ring-1 ring-foreground/5 animate-in fade-in zoom-in-95 duration-150"
+        >
+          <div className="flex items-center justify-between px-2.5 py-1.5">
+            <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              Filter by tags
+            </span>
+            {active.length > 0 && (
               <button
                 type="button"
-                onClick={() => onToggle(tag)}
-                aria-pressed={isActive}
-                className={cn(
-                  'flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-all active:scale-95',
-                  isActive
-                    ? 'border-primary/50 bg-primary/10 text-primary shadow-sm'
-                    : 'border-stone-300 bg-transparent text-stone-600 hover:border-primary/50 hover:bg-primary/5',
-                )}
+                onClick={onClear}
+                className="text-xs font-medium text-primary hover:underline"
               >
-                <Icon className="size-3.5" aria-hidden="true" />
-                {label}
-                <span
-                  className={cn(
-                    'text-xs tabular-nums',
-                    isActive ? 'text-primary/70' : 'text-stone-400',
-                  )}
-                >
-                  {count}
-                </span>
+                Reset
               </button>
-            </li>
-          )
-        })}
-      </ul>
+            )}
+          </div>
+
+          <ul className="flex flex-col gap-0.5">
+            {QUICK_FILTERS.map(({ tag, label }) => {
+              const Icon = icons[tag]
+              const isActive = active.includes(tag)
+              const count = counts[tag] ?? 0
+              return (
+                <li key={tag}>
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={isActive}
+                    onClick={() => onToggle(tag)}
+                    className={cn(
+                      'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm transition-colors',
+                      isActive
+                        ? 'bg-primary/10 font-medium text-primary'
+                        : 'text-foreground/85 hover:bg-muted/70',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'flex size-4 shrink-0 items-center justify-center rounded border transition-colors',
+                        isActive
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-input bg-background',
+                      )}
+                      aria-hidden="true"
+                    >
+                      <Check className={cn('size-3 transition-transform', isActive ? 'scale-100' : 'scale-0')} />
+                    </span>
+                    <Icon className="size-4 shrink-0 opacity-80" aria-hidden="true" />
+                    <span className="flex-1 text-start">{label}</span>
+                    <span
+                      className={cn(
+                        'text-xs tabular-nums',
+                        isActive ? 'text-primary/80' : 'text-muted-foreground',
+                      )}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
     </div>
   )
 }

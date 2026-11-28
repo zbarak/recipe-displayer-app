@@ -7,107 +7,257 @@ import { RecipeTopBar } from '@/components/recipe-topbar'
 import { RecipeView } from '@/components/recipe-view'
 import { QuickFilters } from '@/components/quick-filters'
 
+const RECENT_STORAGE_KEY = 'culinary-notebook:recent-recipes'
+const MAX_RECENT = 6
+
+const CATEGORY_ORDER = [
+  'Cookies',
+  'Cakes & Tarts',
+  'Breakfast & Pastries',
+  'Breads & Doughs',
+  'Savory Mains',
+  'Soups & Sides',
+]
+
+function readInitialRecentIds(initialActivePath) {
+  let saved = []
+  try {
+    const raw = localStorage.getItem(RECENT_STORAGE_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    if (Array.isArray(parsed)) saved = parsed
+  } catch {
+    // Ignore storage errors
+  }
+
+  if (initialActivePath) {
+    const next = [initialActivePath, ...saved.filter((id) => id !== initialActivePath)].slice(
+      0,
+      MAX_RECENT,
+    )
+    try {
+      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next))
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+    return next
+  }
+
+  return saved
+}
+
 export default function CulinaryNotebook({ recipeList, selectedRecipe, activePath }) {
   const [searchParams, setSearchParams] = useSearchParams()
-  
+
   const query = searchParams.get('q') || ''
   const category = searchParams.get('category') || null
-  const activeTags = searchParams.getAll('tag') || []
+  const showAll = searchParams.get('all') === '1'
+  const activeTags = useMemo(() => searchParams.getAll('tag'), [searchParams])
+
+  const [recentIds, setRecentIds] = useState(() => readInitialRecentIds(activePath))
+
+  const clearRecent = () => {
+    setRecentIds([])
+    try {
+      localStorage.removeItem(RECENT_STORAGE_KEY)
+    } catch {
+      // Ignore storage errors
+    }
+  }
 
   const setQuery = (q) => {
-    setSearchParams(prev => {
-      if (q) prev.set('q', q); else prev.delete('q');
-      return prev;
-    })
+    const hadQuery = Boolean(searchParams.get('q'))
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (q) next.set('q', q)
+        else next.delete('q')
+        next.delete('recipe')
+        return next
+      },
+      { replace: hadQuery && Boolean(q) },
+    )
   }
 
   const setCategory = (c) => {
-    setSearchParams(prev => {
-      if (c) prev.set('category', c); else prev.delete('category');
-      prev.delete('recipe');
-      return prev;
+    if (c === null) {
+      setSearchParams({})
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.set('category', c)
+      next.delete('all')
+      next.delete('recipe')
+      return next
     })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const showAllRecipes = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.delete('category')
+      next.delete('recipe')
+      next.set('all', '1')
+      return next
+    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const setActiveTags = (updater) => {
-    setSearchParams(prev => {
-      const currentTags = prev.getAll('tag');
-      const newTags = typeof updater === 'function' ? updater(currentTags) : updater;
-      prev.delete('tag');
-      newTags.forEach(t => prev.append('tag', t));
-      return prev;
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      const currentTags = next.getAll('tag')
+      const newTags = typeof updater === 'function' ? updater(currentTags) : updater
+      next.delete('tag')
+      newTags.forEach((t) => next.append('tag', t))
+      next.delete('recipe')
+      return next
     })
   }
 
   const onSelectRecipe = (id) => {
-    setSearchParams(prev => {
-      if (id) prev.set('recipe', id); else prev.delete('recipe');
-      return prev;
+    if (id) {
+      setRecentIds((prev) => {
+        const next = [id, ...prev.filter((item) => item !== id)].slice(0, MAX_RECENT)
+        try {
+          localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next))
+        } catch {
+          // Ignore storage quota / private mode errors
+        }
+        return next
+      })
+    }
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      if (id) next.set('recipe', id)
+      else next.delete('recipe')
+      return next
     })
   }
 
   const [scale, setScale] = useState(1)
   const [cookingMode, setCookingMode] = useState(false)
 
-  // 1. We now have complete metadata for all recipes from _index.json
-  const allRecipes = recipeList || []
+  // 1. Complete metadata for all recipes from _index.json
+  const allRecipes = useMemo(() => recipeList || [], [recipeList])
 
-  // 2. Derive unique categories and counts
-  const categories = useMemo(() => {
-    const counts = {}
+  // 2. Derive category folders (ordered nicely, with recipe counts and up to 3 preview photos)
+  const folders = useMemo(() => {
+    const grouped = new Map()
     for (const r of allRecipes) {
-      counts[r.category] = (counts[r.category] || 0) + 1
+      if (!r.category) continue
+      if (!grouped.has(r.category)) {
+        grouped.set(r.category, { name: r.category, count: 0, previewImages: [] })
+      }
+      const entry = grouped.get(r.category)
+      entry.count += 1
+      if (r.images?.[0] && entry.previewImages.length < 3) {
+        entry.previewImages.push(r.images[0])
+      }
     }
-    return Object.entries(counts).map(([name, count]) => ({ name, count }))
+
+    return Array.from(grouped.values()).sort((a, b) => {
+      const ia = CATEGORY_ORDER.indexOf(a.name)
+      const ib = CATEGORY_ORDER.indexOf(b.name)
+      if (ia !== -1 && ib !== -1) return ia - ib
+      if (ia !== -1) return -1
+      if (ib !== -1) return 1
+      return a.name.localeCompare(b.name)
+    })
   }, [allRecipes])
 
-  // 3. Filter recipes
+  const categories = useMemo(
+    () => folders.map(({ name, count }) => ({ name, count })),
+    [folders],
+  )
+
+  // 3. Resolve recently viewed recipes against loaded index
+  const recentRecipes = useMemo(() => {
+    const byId = new Map(allRecipes.map((r) => [r.id, r]))
+    return recentIds.map((id) => byId.get(id)).filter(Boolean)
+  }, [allRecipes, recentIds])
+
+  // 4. Filter recipes
   const filtered = useMemo(() => {
     let result = allRecipes
     if (category) {
-      result = result.filter(r => r.category === category)
+      result = result.filter((r) => r.category === category)
     }
     if (activeTags.length > 0) {
-      result = result.filter(r => activeTags.every(t => (r.tags || []).includes(t)))
+      result = result.filter((r) => activeTags.every((t) => (r.tags || []).includes(t)))
     }
     if (query) {
       const q = query.toLowerCase()
-      result = result.filter(r => r.title.toLowerCase().includes(q) || r.category.toLowerCase().includes(q))
+      result = result.filter(
+        (r) =>
+          r.title.toLowerCase().includes(q) ||
+          (r.hebrew_title || '').toLowerCase().includes(q) ||
+          r.category.toLowerCase().includes(q) ||
+          (r.tags || []).some((t) => t.toLowerCase().includes(q)),
+      )
     }
     return result
   }, [allRecipes, category, query, activeTags])
 
-  // 4. Compute tag counts for the QuickFilters (based on the current filtered list, but ignoring the tags themselves so you can see what's available)
+  // 5. Compute tag counts for QuickFilters based on current category/query context
   const tagCounts = useMemo(() => {
     let baseList = allRecipes
-    if (category) baseList = baseList.filter(r => r.category === category)
+    if (category) baseList = baseList.filter((r) => r.category === category)
     if (query) {
       const q = query.toLowerCase()
-      baseList = baseList.filter(r => r.title.toLowerCase().includes(q) || r.category.toLowerCase().includes(q))
+      baseList = baseList.filter(
+        (r) =>
+          r.title.toLowerCase().includes(q) ||
+          (r.hebrew_title || '').toLowerCase().includes(q) ||
+          r.category.toLowerCase().includes(q) ||
+          (r.tags || []).some((t) => t.toLowerCase().includes(q)),
+      )
     }
     const counts = {}
     for (const r of baseList) {
-      for (const t of (r.tags || [])) {
+      for (const t of r.tags || []) {
         counts[t] = (counts[t] || 0) + 1
       }
     }
     return counts
   }, [allRecipes, category, query])
 
-  const heading = query.trim() ? 'Search results' : category ?? 'Discover'
-  const subheading = query.trim()
-    ? `Matching “${query.trim()}”${category ? ` in ${category}` : ''}`
-    : category
-      ? `Everything filed under ${category}.`
-      : 'Your tested recipes and works in progress.'
+  const isHomeView = !category && !showAll && !query.trim() && activeTags.length === 0
+
+  const heading = isHomeView
+    ? 'Recipe Notebook'
+    : query.trim()
+      ? 'Search results'
+      : category
+        ? category
+        : activeTags.length === 1
+          ? activeTags[0]
+          : activeTags.length > 1
+            ? 'Filtered recipes'
+            : 'All recipes'
+
+  const subheading = isHomeView
+    ? 'Browse by category folder or filter by tags.'
+    : query.trim()
+      ? `Matching “${query.trim()}”${category ? ` in ${category}` : ''}`
+      : category
+        ? activeTags.length > 0
+          ? `Filtered by ${activeTags.join(', ')} in ${category}.`
+          : `Everything filed under ${category}.`
+        : activeTags.length > 0
+          ? `Matching ${activeTags.join(' + ')} across all folders.`
+          : 'Every recipe in your notebook.'
 
   const resetFeed = () => {
     setSearchParams({})
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  
+
   const searchTag = (tag) => {
-    setSearchParams({ q: tag })
+    setSearchParams({ tag })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function goHome() {
@@ -116,31 +266,33 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
   }
 
   function exportHtml() {
-    alert("Export HTML is coming in Phase 3!")
+    alert('Export HTML is coming in Phase 3!')
   }
 
-  const normalizedSelectedRecipe = selectedRecipe ? { ...selectedRecipe } : null;
+  const normalizedSelectedRecipe = selectedRecipe ? { ...selectedRecipe } : null
   if (normalizedSelectedRecipe && normalizedSelectedRecipe.instructions) {
-    normalizedSelectedRecipe.instructions = normalizedSelectedRecipe.instructions.map(section => ({
+    normalizedSelectedRecipe.instructions = normalizedSelectedRecipe.instructions.map((section) => ({
       ...section,
-      steps: section.steps ? section.steps.map(step => 
-        typeof step === 'string' ? { text: step, image: "" } : step
-      ) : []
-    }));
+      steps: section.steps
+        ? section.steps.map((step) => (typeof step === 'string' ? { text: step, image: '' } : step))
+        : [],
+    }))
   }
 
-  const recipe = normalizedSelectedRecipe ? {
-    title: "",
-    category: "",
-    description: "",
-    tags: [],
-    images: [],
-    ingredients: [],
-    instructions: [],
-    trial_notes: [],
-    ...normalizedSelectedRecipe,
-    id: activePath
-  } : null
+  const recipe = normalizedSelectedRecipe
+    ? {
+        title: '',
+        category: '',
+        description: '',
+        tags: [],
+        images: [],
+        ingredients: [],
+        instructions: [],
+        trial_notes: [],
+        ...normalizedSelectedRecipe,
+        id: activePath,
+      }
+    : null
 
   // Ensure scroll top on recipe load
   useEffect(() => {
@@ -156,8 +308,8 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
           query={query}
           onQueryChange={setQuery}
           categories={categories}
-          totalCount={recipeList.length}
-          activeCategory={category}
+          totalCount={allRecipes.length}
+          activeCategory={isHomeView ? null : (category ?? '__filtered__')}
           onSelectCategory={setCategory}
           onHome={resetFeed}
         />
@@ -165,7 +317,10 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
 
       <div className="lg:pl-72">
         {recipe ? (
-          <div key={recipe.id} className="animate-in fade-in slide-in-from-right-8 duration-300 ease-out lg:slide-in-from-right-0">
+          <div
+            key={recipe.id}
+            className="animate-in fade-in slide-in-from-right-8 duration-300 ease-out lg:slide-in-from-right-0"
+          >
             <RecipeTopBar
               recipe={recipe}
               cookingMode={cookingMode}
@@ -190,30 +345,36 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
             <MobileFeedHeader
               query={query}
               onQueryChange={setQuery}
-              categories={categories}
-              activeCategory={category}
-              onSelectCategory={setCategory}
               onHome={resetFeed}
             />
             <main>
               <DiscoverFeed
-                featured={null}
+                isHomeView={isHomeView}
+                folders={folders}
+                recentRecipes={recentRecipes}
+                totalRecipesCount={allRecipes.length}
                 recipes={filtered}
                 heading={heading}
                 subheading={subheading}
                 filters={
-                  <QuickFilters 
-                    active={activeTags} 
-                    counts={tagCounts} 
-                    onToggle={(t) => setActiveTags(prev => prev.includes(t) ? prev.filter(x => x !== t) : [...prev, t])} 
-                    onClear={() => setActiveTags([])} 
+                  <QuickFilters
+                    active={activeTags}
+                    counts={tagCounts}
+                    onToggle={(t) =>
+                      setActiveTags((prev) =>
+                        prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t],
+                      )
+                    }
+                    onClear={() => setActiveTags([])}
                   />
                 }
                 emptyTitle="No recipes found"
-                emptyDescription="Try adjusting your search or filters."
-                onOpen={(id) => {
-                  onSelectRecipe(id);
-                }}
+                emptyDescription="Try adjusting your search or tag filters."
+                onSelectCategory={setCategory}
+                onShowAllRecipes={showAllRecipes}
+                onBackToFolders={resetFeed}
+                onClearRecent={clearRecent}
+                onOpen={onSelectRecipe}
                 onReset={resetFeed}
               />
             </main>
