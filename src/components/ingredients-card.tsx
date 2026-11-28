@@ -107,12 +107,12 @@ export function IngredientsCard({
                             <>
                               <span>
                                 <bdi>{formatAmount(primary.val * scale, primary.u || '')}</bdi>
-                                {primary.u && <span className="ms-1 font-normal text-muted-foreground">{translateUnit(primary.u, rtl)}</span>}
+                                {primary.u && <span className="ms-1 font-normal text-muted-foreground">{translateUnit(primary.u, rtl, primary.val * scale)}</span>}
                               </span>
                               {secondaries.map((sec, idx) => (
                                 <span key={idx} className="mt-0.5 text-[0.85em] font-normal text-muted-foreground">
                                   <bdi>{formatAmount(sec.val * scale, sec.u || '')}</bdi>
-                                  {sec.u && <span className="ms-1">{translateUnit(sec.u, rtl)}</span>}
+                                  {sec.u && <span className="ms-1">{translateUnit(sec.u, rtl, sec.val * scale)}</span>}
                                 </span>
                               ))}
                             </>

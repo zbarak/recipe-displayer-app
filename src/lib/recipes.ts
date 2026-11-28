@@ -17,7 +17,7 @@ export interface InstructionStep {
   title?: string
   text: string
   wait_time_minutes?: number
-  image?: string
+  image?: string | string[]
 }
 
 export interface InstructionGroup {
