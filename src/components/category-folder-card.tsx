@@ -196,10 +196,10 @@ export function CategoryFolderCard({
 
           <div className="flex items-end justify-between gap-1">
             <div>
-              <h3 className="font-serif text-lg leading-tight font-semibold text-rust transition-colors group-hover:text-primary sm:text-[22px]">
+              <h3 className="font-serif text-[15px] leading-snug font-bold text-rust transition-colors group-hover:text-primary sm:text-[19px]">
                 {name}
               </h3>
-              <p className="mt-0.5 hidden font-serif text-sm italic text-muted-foreground sm:block">
+              <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">
                 {count === 1 ? '1 recipe filed' : `${count} recipes filed`}
               </p>
             </div>

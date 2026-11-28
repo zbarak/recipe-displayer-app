@@ -4,7 +4,7 @@
 
 @theme inline {
   --font-sans: "Plus Jakarta Sans", "Heebo", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Cormorant Garamond", "Frank Ruhl Libre", Georgia, serif;
+  --font-serif: "Fraunces", "Frank Ruhl Libre", Georgia, serif;
   --color-rust: var(--palette-rust);
   --color-terracotta: var(--palette-terracotta);
   --color-moss: var(--palette-moss);
@@ -129,9 +129,13 @@
     background-size: 180px 180px;
   }
 
+  h1, h2, h3, h4, .font-serif {
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+  }
+
   h1, h2, h3 {
     color: var(--color-heading);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
 }
 

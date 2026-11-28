@@ -1,7 +1,11 @@
-import { ArrowLeft, Clock, FolderOpen, LayoutGrid, SearchX } from 'lucide-react'
-import type { ReactNode } from 'react'
+'use client'
+
+import { useState, type ReactNode } from 'react'
+import { ArrowLeft, Clock, FolderOpen, LayoutGrid, Search, SearchX, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import type { Recipe } from '@/lib/recipes'
+import { cn } from '@/lib/utils'
 import { CategoryFolderCard } from './category-folder-card'
 import { RecipeCard } from './recipe-card'
 
@@ -11,12 +15,35 @@ export type CategoryFolder = {
   previewImages: string[]
 }
 
+function WavyUnderline() {
+  return (
+    <svg
+      width="124"
+      height="10"
+      viewBox="0 0 124 10"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="mt-1 text-moss-deep"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 5.5C9.5 1.5 17 9.5 24.5 5.5C32 1.5 39.5 9.5 47 5.5C54.5 1.5 62 9.5 69.5 5.5C77 1.5 84.5 9.5 92 5.5C99.5 1.5 107 9.5 114.5 5.5C117.5 3.9 120 3.5 122 4.5"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
 type DiscoverFeedProps = {
   isHomeView: boolean
   folders: CategoryFolder[]
   recentRecipes: Recipe[]
   totalRecipesCount: number
   recipes: Recipe[]
+  query: string
+  onQueryChange: (value: string) => void
   heading: string
   subheading: string
   filters: ReactNode
@@ -36,6 +63,8 @@ export function DiscoverFeed({
   recentRecipes,
   totalRecipesCount,
   recipes,
+  query,
+  onQueryChange,
   heading,
   subheading,
   filters,
@@ -48,11 +77,23 @@ export function DiscoverFeed({
   onOpen,
   onReset,
 }: DiscoverFeedProps) {
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(query !== '')
+  const showSearchInput = mobileSearchOpen || query !== ''
+
+  function toggleMobileSearch() {
+    if (showSearchInput) {
+      onQueryChange('')
+      setMobileSearchOpen(false)
+    } else {
+      setMobileSearchOpen(true)
+    }
+  }
+
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-7 px-4 py-5 animate-in fade-in duration-300 sm:px-6 sm:py-7 lg:gap-9 lg:px-10 lg:py-10">
-      {/* Top header & Tags dropdown */}
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-7 px-4 pt-7 pb-10 animate-in fade-in duration-300 sm:px-6 sm:pt-9 lg:gap-9 lg:px-10 lg:py-11">
+      {/* Editorial Hero Header (no top bar — directly on the warm page canvas) */}
       <div className="flex flex-col gap-4" dir="ltr">
-        {!isHomeView && (
+        {!isHomeView ? (
           <div>
             <button
               type="button"
@@ -63,29 +104,62 @@ export function DiscoverFeed({
               All folders
             </button>
           </div>
+        ) : (
+          <span className="text-[11px] font-bold tracking-[0.18em] text-primary uppercase">
+            Homemade & Tested
+          </span>
         )}
 
-        <div className="hidden flex-col items-start gap-1.5 text-left lg:flex">
-          <span className="text-[11px] font-semibold tracking-[0.2em] text-moss-ink/75 uppercase">
-            Personal Kitchen Archive
-          </span>
-          <h1 className="font-serif text-4xl font-bold tracking-tight text-rust sm:text-5xl" dir="auto">
-            {heading}
+        <div className="flex flex-col items-start gap-2 text-left">
+          <h1
+            className="font-serif text-[38px] leading-[1.03] font-bold tracking-tight text-rust sm:text-5xl lg:text-[56px]"
+            dir="auto"
+          >
+            {isHomeView ? (
+              <>
+                My Recipe
+                <br className="sm:hidden" /> Collection.
+              </>
+            ) : (
+              heading
+            )}
           </h1>
-          <p className="max-w-xl font-serif text-xl italic text-muted-foreground" dir="auto">
+          <WavyUnderline />
+          <p className="mt-1 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base" dir="auto">
             {subheading}
           </p>
         </div>
 
-        <div className="relative hidden h-px w-full bg-moss/80 lg:block">
-          <div className="absolute top-0 left-0 -mt-[1px] flex items-center">
-            <span className="h-[3px] w-20 rounded-l-full bg-primary" />
-            <span className="h-[3px] w-10 rounded-r-full bg-moss-deep" />
-          </div>
-        </div>
+        {/* Action row: Tags dropdown + Mobile search toggle + All recipes shortcut */}
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 text-left">
+            {filters}
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-left">{filters}</div>
+            <button
+              type="button"
+              onClick={toggleMobileSearch}
+              aria-expanded={showSearchInput}
+              aria-controls="feed-mobile-search"
+              className={cn(
+                'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-all active:scale-95 lg:hidden',
+                showSearchInput
+                  ? 'border-primary/50 bg-primary/12 text-rust shadow-xs'
+                  : 'border-moss-deep/65 bg-secondary/85 text-moss-ink shadow-xs hover:border-moss-deep hover:bg-secondary',
+              )}
+            >
+              {showSearchInput ? (
+                <>
+                  <X className="size-3.5" aria-hidden="true" />
+                  <span>Close</span>
+                </>
+              ) : (
+                <>
+                  <Search className="size-3.5" aria-hidden="true" />
+                  <span>Search</span>
+                </>
+              )}
+            </button>
+          </div>
 
           {isHomeView && totalRecipesCount > 0 && (
             <button
@@ -98,6 +172,30 @@ export function DiscoverFeed({
             </button>
           )}
         </div>
+
+        {showSearchInput && (
+          <div className="animate-in fade-in slide-in-from-top-1 duration-200 lg:hidden">
+            <label htmlFor="feed-mobile-search" className="sr-only">
+              Search recipes, tags, or categories
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                id="feed-mobile-search"
+                type="search"
+                dir="auto"
+                autoFocus
+                value={query}
+                onChange={(e) => onQueryChange(e.target.value)}
+                placeholder="Search recipes, tags…"
+                className="h-11 rounded-full border-moss-deep/65 bg-card pl-10 text-base shadow-xs"
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {isHomeView ? (
@@ -110,7 +208,7 @@ export function DiscoverFeed({
               </span>
               <h2
                 id="folders-heading"
-                className="font-serif text-2xl font-semibold text-rust lg:text-3xl"
+                className="font-serif text-xl font-bold text-rust lg:text-2xl"
               >
                 Recipe Folders
               </h2>
@@ -146,7 +244,7 @@ export function DiscoverFeed({
                 </span>
                 <h2
                   id="recent-heading"
-                  className="font-serif text-2xl font-semibold text-rust lg:text-3xl"
+                  className="font-serif text-xl font-bold text-rust lg:text-2xl"
                 >
                   Recently Viewed
                 </h2>
@@ -179,11 +277,9 @@ export function DiscoverFeed({
           <div className="flex items-center gap-3 pb-1" dir="ltr">
             <h2
               id="feed-heading"
-              className="font-serif text-2xl font-semibold text-rust lg:text-3xl"
-              dir="auto"
+              className="font-serif text-xl font-bold text-rust lg:text-2xl"
             >
-              <span className="lg:hidden">{heading}</span>
-              <span className="hidden lg:inline">Recipes</span>
+              Recipes
             </h2>
             <span
               className="rounded-full border border-moss/80 bg-secondary/85 px-2.5 py-0.5 text-xs font-semibold text-moss-ink tabular-nums"
@@ -197,7 +293,7 @@ export function DiscoverFeed({
           {recipes.length === 0 ? (
             <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-moss-deep/70 bg-secondary/35 px-6 py-16 text-center">
               <SearchX className="size-8 text-moss-ink/70" aria-hidden="true" />
-              <p className="font-serif text-xl font-semibold text-rust">{emptyTitle}</p>
+              <p className="font-serif text-xl font-bold text-rust">{emptyTitle}</p>
               <p className="max-w-xs text-sm text-pretty text-muted-foreground">
                 {emptyDescription}
               </p>

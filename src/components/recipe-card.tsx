@@ -46,7 +46,7 @@ export function RecipeCard({ recipe, onOpen }: { recipe: Recipe; onOpen: (id: st
 
         <h3
           dir="auto"
-          className="font-serif text-xl leading-snug font-semibold text-balance text-rust transition-colors group-hover:text-primary sm:text-[22px]"
+          className="font-serif text-lg leading-snug font-bold text-balance text-rust transition-colors group-hover:text-primary sm:text-[20px]"
         >
           {recipe.title}
         </h3>

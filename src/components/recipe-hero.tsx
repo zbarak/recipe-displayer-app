@@ -34,11 +34,11 @@ export function RecipeHero({
             {category}
           </span>
           <div>
-            <h1 className="font-serif text-4xl leading-[1.06] font-bold text-balance text-rust sm:text-5xl lg:text-[54px]">
+            <h1 className="font-serif text-3xl leading-[1.06] font-bold text-balance text-rust sm:text-4xl lg:text-[46px]">
               {recipe.title}
             </h1>
             {recipe.hebrew_title && (
-              <p dir="auto" className="mt-2 font-serif text-xl text-primary italic sm:text-2xl">
+              <p dir="auto" className="mt-2 font-serif text-lg text-primary italic sm:text-xl">
                 {recipe.hebrew_title}
               </p>
             )}

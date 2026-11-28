@@ -1,7 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { DiscoverSidebar } from '@/components/discover-sidebar'
-import { MobileFeedHeader } from '@/components/mobile-feed-header'
 import { DiscoverFeed } from '@/components/discover-feed'
 import { RecipeTopBar } from '@/components/recipe-topbar'
 import { RecipeView } from '@/components/recipe-view'
@@ -342,44 +341,39 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
             </main>
           </div>
         ) : (
-          <>
-            <MobileFeedHeader
+          <main>
+            <DiscoverFeed
+              isHomeView={isHomeView}
+              folders={folders}
+              recentRecipes={recentRecipes}
+              totalRecipesCount={allRecipes.length}
+              recipes={filtered}
               query={query}
               onQueryChange={setQuery}
-              onHome={resetFeed}
+              heading={heading}
+              subheading={subheading}
+              filters={
+                <QuickFilters
+                  active={activeTags}
+                  counts={tagCounts}
+                  onToggle={(t) =>
+                    setActiveTags((prev) =>
+                      prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t],
+                    )
+                  }
+                  onClear={() => setActiveTags([])}
+                />
+              }
+              emptyTitle="No recipes found"
+              emptyDescription="Try adjusting your search or tag filters."
+              onSelectCategory={setCategory}
+              onShowAllRecipes={showAllRecipes}
+              onBackToFolders={resetFeed}
+              onClearRecent={clearRecent}
+              onOpen={onSelectRecipe}
+              onReset={resetFeed}
             />
-            <main>
-              <DiscoverFeed
-                isHomeView={isHomeView}
-                folders={folders}
-                recentRecipes={recentRecipes}
-                totalRecipesCount={allRecipes.length}
-                recipes={filtered}
-                heading={heading}
-                subheading={subheading}
-                filters={
-                  <QuickFilters
-                    active={activeTags}
-                    counts={tagCounts}
-                    onToggle={(t) =>
-                      setActiveTags((prev) =>
-                        prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t],
-                      )
-                    }
-                    onClear={() => setActiveTags([])}
-                  />
-                }
-                emptyTitle="No recipes found"
-                emptyDescription="Try adjusting your search or tag filters."
-                onSelectCategory={setCategory}
-                onShowAllRecipes={showAllRecipes}
-                onBackToFolders={resetFeed}
-                onClearRecent={clearRecent}
-                onOpen={onSelectRecipe}
-                onReset={resetFeed}
-              />
-            </main>
-          </>
+          </main>
         )}
       </div>
     </div>
