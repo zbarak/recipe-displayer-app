@@ -32,8 +32,8 @@ export function DiscoverSidebar({
   ]
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="px-5 pt-6 pb-5">
+    <div className="flex h-full flex-col" dir="ltr">
+      <div className="px-4 pt-6 pb-5">
         <AppLogo onClick={onHome} />
       </div>
 
@@ -110,7 +110,7 @@ export function DiscoverSidebar({
       </nav>
 
       <p className="border-t border-dashed border-moss-deep/55 px-5 py-4 font-serif text-sm italic text-moss-ink/85 text-left" dir="ltr">
-        {totalCount} recipes archived in your notebook
+        {totalCount} recipes in your collection
       </p>
     </div>
   )

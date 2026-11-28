@@ -227,7 +227,7 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
   const isHomeView = !category && !showAll && !query.trim() && activeTags.length === 0
 
   const heading = isHomeView
-    ? 'Recipe Notebook'
+    ? 'My Recipe Collection'
     : query.trim()
       ? 'Search results'
       : category
@@ -248,7 +248,7 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
           : `Everything filed under ${category}.`
         : activeTags.length > 0
           ? `Matching ${activeTags.join(' + ')} across all folders.`
-          : 'Every recipe in your notebook.'
+          : 'Every recipe in your collection.'
 
   const resetFeed = () => {
     setSearchParams({})

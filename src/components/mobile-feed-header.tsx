@@ -25,20 +25,28 @@ export function MobileFeedHeader({
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-moss/80 bg-[#e6ece8]/90 backdrop-blur-xl lg:hidden">
-      <div className="flex h-16 items-center justify-between gap-3 px-4">
-        <AppLogo onClick={onHome} />
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className="rounded-full"
-          onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
-          aria-label={searchOpen ? 'Close search' : 'Search recipes'}
-          aria-expanded={searchOpen}
-          aria-controls="mobile-search"
-        >
-          {searchOpen ? <X className="size-5" /> : <Search className="size-5" />}
-        </Button>
+    <header
+      dir="ltr"
+      className="sticky top-0 z-30 border-b border-moss/80 bg-[#e6ece8]/90 backdrop-blur-xl lg:hidden"
+    >
+      <div className="grid h-16 grid-cols-[2.5rem_1fr_2.5rem] items-center px-3.5">
+        <div aria-hidden="true" />
+        <div className="flex justify-center">
+          <AppLogo onClick={onHome} />
+        </div>
+        <div className="flex justify-end">
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className="rounded-full text-moss-ink"
+            onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+            aria-label={searchOpen ? 'Close search' : 'Search recipes'}
+            aria-expanded={searchOpen}
+            aria-controls="mobile-search"
+          >
+            {searchOpen ? <X className="size-5" /> : <Search className="size-5" />}
+          </Button>
+        </div>
       </div>
 
       {searchOpen && (
