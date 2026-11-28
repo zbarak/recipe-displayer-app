@@ -326,6 +326,7 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
               cookingMode={cookingMode}
               onToggleCookingMode={() => setCookingMode((v) => !v)}
               onBack={goHome}
+              onHome={resetFeed}
               onExport={exportHtml}
             />
             <main>

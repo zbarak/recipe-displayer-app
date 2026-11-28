@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowLeft, Check, ChefHat, CirclePlay, Download, ExternalLink, Share2 } from 'lucide-react'
+import { ArrowLeft, BookOpen, Check, ChefHat, CirclePlay, Download, ExternalLink, Share2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { Recipe } from '@/lib/recipes'
@@ -11,6 +11,7 @@ type TopBarProps = {
   cookingMode: boolean
   onToggleCookingMode: () => void
   onBack: () => void
+  onHome: () => void
   onExport: () => void
 }
 
@@ -19,6 +20,7 @@ export function RecipeTopBar({
   cookingMode,
   onToggleCookingMode,
   onBack,
+  onHome,
   onExport,
 }: TopBarProps) {
   const [copied, setCopied] = useState(false)
@@ -52,10 +54,20 @@ export function RecipeTopBar({
           size="icon-lg"
           className="lg:hidden"
           onClick={onBack}
-          aria-label="Back to recipes"
+          aria-label="Back"
         >
           <ArrowLeft className="size-5" />
         </Button>
+
+        <button
+          type="button"
+          onClick={onHome}
+          aria-label="Go to main landing page"
+          title="Main page"
+          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <BookOpen className="size-4.5" aria-hidden="true" />
+        </button>
 
         <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 sm:block">
           <ol className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
