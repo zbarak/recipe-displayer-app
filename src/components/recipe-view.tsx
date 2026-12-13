@@ -39,11 +39,11 @@ export function RecipeView({
 
       <div
         className={cn(
-          'grid gap-6',
+          'grid grid-cols-1 gap-6',
           cookingMode ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]',
         )}
       >
-        <div className="lg:sticky lg:top-20 lg:self-start">
+        <div className="min-w-0 lg:sticky lg:top-20 lg:self-start">
           <IngredientsCard
             groups={recipe.ingredients}
             scale={scale}

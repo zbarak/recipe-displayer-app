@@ -59,7 +59,7 @@ export function InstructionsCard({
     <section
       aria-labelledby="instructions-heading"
       className={cn(
-        'rounded-2xl border border-t-[3px] border-t-moss-deep bg-card p-5 shadow-[0_2px_4px_rgba(45,30,24,0.04),0_14px_30px_-20px_rgba(45,30,24,0.22)] transition-colors sm:p-6',
+        'min-w-0 w-full rounded-2xl border border-t-[3px] border-t-moss-deep bg-card p-5 shadow-[0_2px_4px_rgba(45,30,24,0.04),0_14px_30px_-20px_rgba(45,30,24,0.22)] transition-colors sm:p-6',
         cookingMode ? 'border-primary/40 ring-4 ring-primary/10' : 'border-border/90',
       )}
     >
@@ -173,14 +173,19 @@ export function InstructionsCard({
                       {/* Step content area: checks step when incomplete, or peeks open/closed when completed in Cooking Mode */}
                       <div className="flex min-w-0 flex-1 flex-col">
                         {hasHeaderRow && (
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                          <div className="flex min-w-0 items-center justify-between gap-2">
+                            <div
+                              className={cn(
+                                'flex min-w-0 flex-1 items-center gap-2',
+                                !isCollapsed && 'flex-wrap',
+                              )}
+                            >
                               {step.title ? (
                                 <h4
                                   className={cn(
-                                    'font-serif font-semibold transition-colors',
+                                    'min-w-0 font-serif font-semibold transition-colors',
                                     isCollapsed
-                                      ? 'truncate text-base text-muted-foreground line-through decoration-primary/35'
+                                      ? 'line-clamp-1 flex-1 text-base text-muted-foreground line-through decoration-primary/35'
                                       : cn(
                                           'text-lg text-rust',
                                           isDone && 'text-muted-foreground/80 line-through decoration-primary/35',
@@ -189,13 +194,8 @@ export function InstructionsCard({
                                 >
                                   {step.title}
                                 </h4>
-                              ) : isCollapsibleDone ? (
-                                <span
-                                  className={cn(
-                                    'truncate text-sm font-medium text-muted-foreground line-through decoration-primary/35',
-                                    !isCollapsed && 'sr-only',
-                                  )}
-                                >
+                              ) : isCollapsed ? (
+                                <span className="line-clamp-1 min-w-0 flex-1 text-sm font-medium text-muted-foreground line-through decoration-primary/35">
                                   {step.text}
                                 </span>
                               ) : null}
@@ -250,7 +250,7 @@ export function InstructionsCard({
                               : cn('grid-rows-[1fr] opacity-100', hasHeaderRow ? 'mt-2' : 'mt-0'),
                           )}
                         >
-                          <div className="flex flex-col gap-2.5 overflow-hidden">
+                          <div className="flex min-w-0 flex-col gap-2.5 overflow-hidden">
                             <span
                               className={cn(
                                 'leading-relaxed text-pretty transition-all',
