@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, RotateCcw } from 'lucide-react'
+import { Check, ChevronDown, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Labels } from '@/lib/recipe-utils'
 import type { InstructionGroup } from '@/lib/recipes'
@@ -16,19 +16,41 @@ export function InstructionsCard({
   cookingMode: boolean
 }) {
   const [done, setDone] = useState<Set<string>>(new Set())
+  const [peeked, setPeeked] = useState<Set<string>>(new Set())
 
   const flat = groups.flatMap((g, gi) => g.steps.map((_, si) => `${gi}-${si}`))
   const total = flat.length
   const currentKey = flat.find((k) => !done.has(k))
   const progress = total ? (done.size / total) * 100 : 0
 
-  function toggle(key: string) {
+  function toggleDone(key: string) {
     setDone((prev) => {
       const next = new Set(prev)
       if (next.has(key)) next.delete(key)
       else next.add(key)
       return next
     })
+    // Always reset peek state when checking or unchecking so newly checked steps collapse cleanly
+    setPeeked((prev) => {
+      if (!prev.has(key)) return prev
+      const next = new Set(prev)
+      next.delete(key)
+      return next
+    })
+  }
+
+  function togglePeek(key: string) {
+    setPeeked((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
+  function resetAll() {
+    setDone(new Set())
+    setPeeked(new Set())
   }
 
   let stepNumber = 0
@@ -55,7 +77,7 @@ export function InstructionsCard({
           {done.size > 0 && (
             <button
               type="button"
-              onClick={() => setDone(new Set())}
+              onClick={resetAll}
               className="flex items-center gap-1 rounded-full border border-moss/70 bg-secondary/50 px-2 py-0.5 text-xs font-medium text-moss-ink transition-colors hover:bg-secondary"
             >
               <RotateCcw className="size-3" aria-hidden="true" />
@@ -94,86 +116,176 @@ export function InstructionsCard({
               {group.steps.map((step, si) => {
                 const key = `${gi}-${si}`
                 const isDone = done.has(key)
+                const isPeeked = peeked.has(key)
+                const isCollapsibleDone = cookingMode && isDone
+                const isCollapsed = isCollapsibleDone && !isPeeked
                 const isCurrent = cookingMode && key === currentKey
+                const hasWaitTime = (step.wait_time_minutes ?? 0) > 0
+                const hasHeaderRow = Boolean(step.title) || hasWaitTime || isCollapsibleDone
                 stepNumber += 1
+                const currentStepNum = stepNumber
+
                 return (
                   <li key={key}>
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={isDone}
-                      aria-label={`${labels.step} ${stepNumber}`}
-                      onClick={() => toggle(key)}
+                    <div
+                      onClick={() => {
+                        if (isCollapsibleDone) togglePeek(key)
+                        else toggleDone(key)
+                      }}
                       className={cn(
-                        'group flex w-full gap-3.5 rounded-xl p-3 text-start transition-all',
-                        isCurrent ? 'bg-accent/70 ring-1 ring-primary/35' : 'hover:bg-secondary/35',
+                        'group flex w-full cursor-pointer gap-3.5 rounded-xl text-start transition-all select-none',
+                        isCollapsed
+                          ? 'items-center border border-moss/45 bg-secondary/25 px-3 py-2 hover:bg-secondary/45'
+                          : 'items-start p-3',
+                        !isCollapsed &&
+                          (isCurrent
+                            ? 'bg-accent/70 ring-1 ring-primary/35'
+                            : 'hover:bg-secondary/35'),
                       )}
                     >
-                      <span
+                      {/* Step circle: always toggles checked/unchecked */}
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={isDone}
+                        aria-label={`${labels.step} ${currentStepNum}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          toggleDone(key)
+                        }}
                         className={cn(
-                          'flex shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold tabular-nums transition-all',
-                          cookingMode ? 'size-9 text-sm' : 'size-7',
+                          'flex shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold tabular-nums transition-all active:scale-95',
+                          isCollapsed
+                            ? 'size-7 text-xs'
+                            : cookingMode
+                              ? 'size-9 text-sm'
+                              : 'size-7',
                           isDone
-                            ? 'border-primary bg-primary text-primary-foreground'
+                            ? 'border-primary bg-primary text-primary-foreground shadow-2xs hover:bg-primary/85'
                             : isCurrent
                               ? 'border-primary bg-card text-primary'
                               : 'border-moss-deep/75 bg-secondary/60 text-moss-ink group-hover:border-primary/60 group-hover:text-rust',
                         )}
-                        aria-hidden="true"
                       >
-                        {isDone ? <Check className="size-4" /> : stepNumber}
-                      </span>
-                      <span className="flex flex-1 flex-col gap-2.5">
-                        {(Boolean(step.title) || (step.wait_time_minutes ?? 0) > 0) && (
-                          <span className="flex flex-wrap items-center gap-2 pt-0.5">
-                            {step.title ? (
-                              <h4 className="font-serif text-lg font-semibold text-rust">{step.title}</h4>
-                            ) : null}
-                            {(step.wait_time_minutes ?? 0) > 0 ? (
-                              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-moss-deep/65 bg-secondary/85 px-2.5 py-0.5 text-xs font-medium text-moss-ink">
-                                <span aria-hidden="true">⏱</span>
-                                <bdi>
-                                  Wait time:{' '}
-                                  {step.wait_time_minutes < 60
-                                    ? `${step.wait_time_minutes} minutes`
-                                    : `${Math.floor(step.wait_time_minutes / 60)} hour${Math.floor(step.wait_time_minutes / 60) > 1 ? 's' : ''}${step.wait_time_minutes % 60 > 0 ? ` ${step.wait_time_minutes % 60} min` : ''}`}
-                                </bdi>
-                              </span>
-                            ) : null}
-                          </span>
-                        )}
-                        <span
-                          className={cn(
-                            'leading-relaxed text-pretty transition-all',
-                            cookingMode ? 'pt-1 text-xl' : 'pt-0.5 text-[15px]',
-                            isDone && 'text-muted-foreground/70 line-through decoration-primary/30',
-                          )}
-                        >
-                          {step.text}
-                        </span>
-                        {step.image && (
-                          <div className="flex w-full flex-wrap justify-center gap-3 pt-1">
-                            {(Array.isArray(step.image) ? step.image : [step.image])
-                              .filter(Boolean)
-                              .map((imgUrl, idx) => (
-                                <div
-                                  key={idx}
-                                  className="rounded-xl border border-border/90 bg-background/60 p-1.5 shadow-xs"
+                        {isDone ? <Check className="size-4" aria-hidden="true" /> : currentStepNum}
+                      </button>
+
+                      {/* Step content area: checks step when incomplete, or peeks open/closed when completed in Cooking Mode */}
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        {hasHeaderRow && (
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                              {step.title ? (
+                                <h4
+                                  className={cn(
+                                    'font-serif font-semibold transition-colors',
+                                    isCollapsed
+                                      ? 'truncate text-base text-muted-foreground line-through decoration-primary/35'
+                                      : cn(
+                                          'text-lg text-rust',
+                                          isDone && 'text-muted-foreground/80 line-through decoration-primary/35',
+                                        ),
+                                  )}
                                 >
-                                  <img
-                                    src={imgUrl}
-                                    alt=""
-                                    className={cn(
-                                      'h-auto w-full max-w-sm rounded-lg transition-opacity',
-                                      isDone && 'opacity-50',
-                                    )}
-                                  />
-                                </div>
-                              ))}
+                                  {step.title}
+                                </h4>
+                              ) : isCollapsibleDone ? (
+                                <span
+                                  className={cn(
+                                    'truncate text-sm font-medium text-muted-foreground line-through decoration-primary/35',
+                                    !isCollapsed && 'sr-only',
+                                  )}
+                                >
+                                  {step.text}
+                                </span>
+                              ) : null}
+
+                              {!isCollapsed && hasWaitTime && (
+                                <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-moss-deep/65 bg-secondary/85 px-2.5 py-0.5 text-xs font-medium text-moss-ink">
+                                  <span aria-hidden="true">⏱</span>
+                                  <bdi>
+                                    Wait time:{' '}
+                                    {(step.wait_time_minutes ?? 0) < 60
+                                      ? `${step.wait_time_minutes} minutes`
+                                      : `${Math.floor((step.wait_time_minutes ?? 0) / 60)} hour${Math.floor((step.wait_time_minutes ?? 0) / 60) > 1 ? 's' : ''}${(step.wait_time_minutes ?? 0) % 60 > 0 ? ` ${(step.wait_time_minutes ?? 0) % 60} min` : ''}`}
+                                  </bdi>
+                                </span>
+                              )}
+                            </div>
+
+                            {isCollapsibleDone && (
+                              <button
+                                type="button"
+                                aria-expanded={!isCollapsed}
+                                aria-label={
+                                  isCollapsed
+                                    ? `Expand ${labels.step} ${currentStepNum}`
+                                    : `Collapse ${labels.step} ${currentStepNum}`
+                                }
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  togglePeek(key)
+                                }}
+                                className="flex size-7 shrink-0 items-center justify-center rounded-full text-moss-ink/80 transition-colors hover:bg-secondary hover:text-rust"
+                              >
+                                <ChevronDown
+                                  className={cn(
+                                    'size-4 transition-transform duration-200',
+                                    isCollapsed ? '-rotate-90 rtl:rotate-90' : 'rotate-0',
+                                  )}
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            )}
                           </div>
                         )}
-                      </span>
-                    </button>
+
+                        {/* Collapsible body (step text + optional step photos) */}
+                        <div
+                          aria-hidden={isCollapsed}
+                          className={cn(
+                            'grid transition-[grid-template-rows,opacity,margin] duration-250 ease-out',
+                            isCollapsed
+                              ? 'pointer-events-none mt-0 grid-rows-[0fr] opacity-0'
+                              : cn('grid-rows-[1fr] opacity-100', hasHeaderRow ? 'mt-2' : 'mt-0'),
+                          )}
+                        >
+                          <div className="flex flex-col gap-2.5 overflow-hidden">
+                            <span
+                              className={cn(
+                                'leading-relaxed text-pretty transition-all',
+                                cookingMode ? 'pt-0.5 text-xl' : 'pt-0.5 text-[15px]',
+                                isDone && 'text-muted-foreground/70 line-through decoration-primary/30',
+                              )}
+                            >
+                              {step.text}
+                            </span>
+
+                            {step.image && (
+                              <div className="flex w-full flex-wrap justify-center gap-3 pt-1">
+                                {(Array.isArray(step.image) ? step.image : [step.image])
+                                  .filter(Boolean)
+                                  .map((imgUrl, idx) => (
+                                    <div
+                                      key={idx}
+                                      className="rounded-xl border border-border/90 bg-background/60 p-1.5 shadow-xs"
+                                    >
+                                      <img
+                                        src={imgUrl}
+                                        alt=""
+                                        className={cn(
+                                          'h-auto w-full max-w-sm rounded-lg transition-opacity',
+                                          isDone && 'opacity-50',
+                                        )}
+                                      />
+                                    </div>
+                                  ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </li>
                 )
               })}
