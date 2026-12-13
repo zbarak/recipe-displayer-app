@@ -221,7 +221,7 @@ export function DiscoverFeed({
           </div>
 
           {/* Action row: Tags dropdown + Mobile search toggle + All recipes shortcut */}
-          <div className="relative z-20 mt-1 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="relative z-40 mt-1 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2 text-left">
               {filters}
 
