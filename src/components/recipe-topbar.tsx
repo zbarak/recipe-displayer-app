@@ -1,7 +1,17 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowLeft, BookOpen, Check, ChefHat, CirclePlay, Download, ExternalLink, Share2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  BookOpen,
+  Check,
+  ChefHat,
+  CirclePlay,
+  Download,
+  ExternalLink,
+  Layers,
+  Share2,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { Recipe } from '@/lib/recipes'
@@ -13,6 +23,8 @@ type TopBarProps = {
   onBack: () => void
   onHome: () => void
   onExport: () => void
+  fromMealPrep?: boolean
+  onReturnToMealPrep?: () => void
 }
 
 export function RecipeTopBar({
@@ -22,6 +34,8 @@ export function RecipeTopBar({
   onBack,
   onHome,
   onExport,
+  fromMealPrep,
+  onReturnToMealPrep,
 }: TopBarProps) {
   const [copied, setCopied] = useState(false)
 
@@ -53,7 +67,7 @@ export function RecipeTopBar({
           variant="ghost"
           size="icon-lg"
           className="text-moss-ink lg:hidden"
-          onClick={onBack}
+          onClick={fromMealPrep && onReturnToMealPrep ? onReturnToMealPrep : onBack}
           aria-label="Back"
         >
           <ArrowLeft className="size-5" />
@@ -68,6 +82,18 @@ export function RecipeTopBar({
         >
           <BookOpen className="size-4.5" aria-hidden="true" />
         </button>
+
+        {fromMealPrep && onReturnToMealPrep && (
+          <button
+            type="button"
+            onClick={onReturnToMealPrep}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-rust/30 bg-[#faeae5] px-3 text-xs font-bold text-rust shadow-2xs transition-colors hover:bg-[#f5dcd4]"
+          >
+            <ArrowLeft className="size-3.5" />
+            <Layers className="size-3.5" />
+            <span>Back to Meal Prep</span>
+          </button>
+        )}
 
         <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 sm:block">
           <ol className="flex items-center gap-1.5 truncate text-sm font-medium text-moss-ink/85">

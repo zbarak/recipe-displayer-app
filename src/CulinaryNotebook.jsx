@@ -1,10 +1,19 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { BookOpen, Layers } from 'lucide-react'
+import { AppLogo } from '@/components/app-logo'
 import { DiscoverSidebar } from '@/components/discover-sidebar'
 import { DiscoverFeed } from '@/components/discover-feed'
+import { MealPrepView } from '@/components/meal-prep/meal-prep-view'
 import { RecipeTopBar } from '@/components/recipe-topbar'
 import { RecipeView } from '@/components/recipe-view'
 import { QuickFilters } from '@/components/quick-filters'
+import {
+  loadMealPrepBundle,
+  readPersistedMealPrepState,
+  writePersistedMealPrepState,
+} from '@/lib/meal-prep'
+import { cn } from '@/lib/utils'
 
 const RECENT_STORAGE_KEY = 'culinary-notebook:recent-recipes'
 const MAX_RECENT = 6
@@ -47,12 +56,98 @@ function readInitialRecentIds(initialActivePath) {
 export default function CulinaryNotebook({ recipeList, selectedRecipe, activePath }) {
   const [searchParams, setSearchParams] = useSearchParams()
 
+  const mode = searchParams.get('mode') === 'meal-prep' ? 'meal-prep' : 'recipes'
+  const fromMealPrep = searchParams.get('from') === 'meal-prep'
   const query = searchParams.get('q') || ''
   const category = searchParams.get('category') || null
   const showAll = searchParams.get('all') === '1'
   const activeTags = useMemo(() => searchParams.getAll('tag'), [searchParams])
 
   const [recentIds, setRecentIds] = useState(() => readInitialRecentIds(activePath))
+
+  // Meal Prep Bundle & Persistent Deck State
+  const [mealPrepPool, setMealPrepPool] = useState(null)
+  const [mealPrepAliases, setMealPrepAliases] = useState(null)
+  const [mealPrepCards, setMealPrepCards] = useState([])
+  const [mealPrepLoading, setMealPrepLoading] = useState(true)
+  const [deckState, setDeckState] = useState(() => readPersistedMealPrepState())
+  const [sidebarSuitJump, setSidebarSuitJump] = useState(null)
+
+  useEffect(() => {
+    let cancelled = false
+    loadMealPrepBundle()
+      .then((bundle) => {
+        if (cancelled) return
+        setMealPrepPool(bundle.pool)
+        setMealPrepAliases(bundle.aliases)
+        setMealPrepCards(bundle.cards)
+      })
+      .catch(() => {
+        // Keep empty pool if _meal-prep isn't deployed yet
+      })
+      .finally(() => {
+        if (!cancelled) setMealPrepLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const updateDeckState = useCallback((updater) => {
+    setDeckState((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater
+      writePersistedMealPrepState(next)
+      return next
+    })
+  }, [])
+
+  const mealPrepHandCount = useMemo(
+    () => ({
+      filled: deckState.slots.filter((s) => Boolean(s.cardId)).length,
+      total: deckState.slots.length,
+    }),
+    [deckState.slots],
+  )
+
+  const suitSidebarItems = useMemo(
+    () => [
+      { id: 'all', label: 'All Cards', pip: '🃏', count: mealPrepCards.length },
+      {
+        id: 'protein',
+        label: 'Proteins',
+        pip: '🥩',
+        count: mealPrepCards.filter((c) => c.suit === 'protein').length,
+      },
+      {
+        id: 'carb',
+        label: 'Carbs & Bases',
+        pip: '🍚',
+        count: mealPrepCards.filter((c) => c.suit === 'carb').length,
+      },
+      {
+        id: 'veggie',
+        label: 'Veggies & Sides',
+        pip: '🥦',
+        count: mealPrepCards.filter((c) => c.suit === 'veggie').length,
+      },
+      {
+        id: 'soup',
+        label: 'Soups & One-Pot',
+        pip: '🍲',
+        count: mealPrepCards.filter((c) => c.suit === 'soup').length,
+      },
+    ],
+    [mealPrepCards],
+  )
+
+  const switchSectionMode = (targetMode) => {
+    if (targetMode === 'meal-prep') {
+      setSearchParams({ mode: 'meal-prep' })
+    } else {
+      setSearchParams({})
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const clearRecent = () => {
     setRecentIds([])
@@ -68,6 +163,8 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev)
+        next.delete('mode')
+        next.delete('from')
         if (q) next.set('q', q)
         else next.delete('q')
         next.delete('recipe')
@@ -85,6 +182,8 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
     }
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
+      next.delete('mode')
+      next.delete('from')
       next.set('category', c)
       next.delete('all')
       next.delete('recipe')
@@ -96,6 +195,8 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
   const showAllRecipes = () => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
+      next.delete('mode')
+      next.delete('from')
       next.delete('category')
       next.delete('recipe')
       next.set('all', '1')
@@ -107,6 +208,8 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
   const setActiveTags = (updater) => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
+      next.delete('mode')
+      next.delete('from')
       const currentTags = next.getAll('tag')
       const newTags = typeof updater === 'function' ? updater(currentTags) : updater
       next.delete('tag')
@@ -116,24 +219,34 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
     })
   }
 
+  const recordRecentRecipe = (id) => {
+    if (!id) return
+    setRecentIds((prev) => {
+      const next = [id, ...prev.filter((item) => item !== id)].slice(0, MAX_RECENT)
+      try {
+        localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next))
+      } catch {
+        // Ignore storage quota / private mode errors
+      }
+      return next
+    })
+  }
+
   const onSelectRecipe = (id) => {
-    if (id) {
-      setRecentIds((prev) => {
-        const next = [id, ...prev.filter((item) => item !== id)].slice(0, MAX_RECENT)
-        try {
-          localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next))
-        } catch {
-          // Ignore storage quota / private mode errors
-        }
-        return next
-      })
-    }
+    recordRecentRecipe(id)
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev)
+      next.delete('mode')
+      next.delete('from')
       if (id) next.set('recipe', id)
       else next.delete('recipe')
       return next
     })
+  }
+
+  const onOpenRecipeFromMealPrep = (id) => {
+    recordRecentRecipe(id)
+    setSearchParams({ recipe: id, from: 'meal-prep' })
   }
 
   const [scale, setScale] = useState(1)
@@ -300,10 +413,22 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
     }
   }, [activePath])
 
+  const effectiveSidebarMode = activePath && fromMealPrep ? 'meal-prep' : mode
+
   return (
     <div className="min-h-dvh bg-background">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 border-r border-sidebar-border bg-sidebar lg:block">
         <DiscoverSidebar
+          mode={effectiveSidebarMode}
+          onModeChange={switchSectionMode}
+          mealPrepHandCount={mealPrepHandCount}
+          suitItems={suitSidebarItems}
+          onSelectSuit={(suit) => {
+            if (mode !== 'meal-prep' || activePath) {
+              setSearchParams({ mode: 'meal-prep' })
+            }
+            setSidebarSuitJump(suit)
+          }}
           query={query}
           onQueryChange={setQuery}
           categories={categories}
@@ -315,6 +440,62 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
       </aside>
 
       <div className="lg:pl-72">
+        {/* Mobile Section Navigation Bar (Recipes vs. Meal Prep) */}
+        {!recipe && (
+          <header
+            dir="ltr"
+            className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-moss/75 bg-[#e6ece8]/90 px-4 py-2.5 backdrop-blur-md lg:hidden"
+          >
+            <AppLogo onClick={resetFeed} />
+            <div
+              role="tablist"
+              aria-label="Website section"
+              className="inline-flex items-center gap-1 rounded-xl border border-moss-deep/60 bg-sidebar-accent/80 p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'recipes'}
+                onClick={() => switchSectionMode('recipes')}
+                className={cn(
+                  'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-all',
+                  mode === 'recipes'
+                    ? 'bg-card text-rust shadow-2xs'
+                    : 'text-moss-ink/85',
+                )}
+              >
+                <BookOpen className="size-3.5" />
+                <span>Recipes</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'meal-prep'}
+                onClick={() => switchSectionMode('meal-prep')}
+                className={cn(
+                  'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-all',
+                  mode === 'meal-prep'
+                    ? 'bg-rust text-cream shadow-2xs'
+                    : 'text-moss-ink/85',
+                )}
+              >
+                <Layers className="size-3.5" />
+                <span>Meal Prep</span>
+                {mealPrepHandCount.filled > 0 && (
+                  <span
+                    className={cn(
+                      'rounded-full px-1.5 text-[11px] font-bold tabular-nums',
+                      mode === 'meal-prep' ? 'bg-cream/20 text-cream' : 'bg-primary/15 text-rust',
+                    )}
+                  >
+                    {mealPrepHandCount.filled}
+                  </span>
+                )}
+              </button>
+            </div>
+          </header>
+        )}
+
         {recipe ? (
           <div
             key={recipe.id}
@@ -327,6 +508,8 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
               onBack={goHome}
               onHome={resetFeed}
               onExport={exportHtml}
+              fromMealPrep={fromMealPrep}
+              onReturnToMealPrep={() => switchSectionMode('meal-prep')}
             />
             <main>
               <RecipeView
@@ -340,6 +523,20 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
               />
             </main>
           </div>
+        ) : mode === 'meal-prep' ? (
+          <main>
+            <MealPrepView
+              pool={mealPrepPool}
+              aliases={mealPrepAliases}
+              cards={mealPrepCards}
+              loading={mealPrepLoading}
+              deckState={deckState}
+              onUpdateDeckState={updateDeckState}
+              onOpenRecipe={onOpenRecipeFromMealPrep}
+              externalSuitFilter={sidebarSuitJump}
+              onClearExternalSuitFilter={() => setSidebarSuitJump(null)}
+            />
+          </main>
         ) : (
           <main>
             <DiscoverFeed
