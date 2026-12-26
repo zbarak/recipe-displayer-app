@@ -61,17 +61,19 @@ export function RecipeTopBar({
   const crumbs = recipe.category.split('>').map((c) => c.trim())
 
   return (
-    <header className="sticky top-0 z-30 border-b border-moss/80 bg-[#e6ece8]/90 backdrop-blur-md">
-      <div className="flex h-14 items-center gap-2 px-3 sm:px-6">
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className="text-moss-ink lg:hidden"
-          onClick={fromMealPrep && onReturnToMealPrep ? onReturnToMealPrep : onBack}
-          aria-label="Back"
-        >
-          <ArrowLeft className="size-5" />
-        </Button>
+    <header dir="ltr" className="sticky top-0 z-30 w-full max-w-full overflow-x-clip border-b border-moss/80 bg-[#e6ece8]/90 backdrop-blur-md">
+      <div className="flex h-14 items-center gap-1.5 px-3 sm:gap-2 sm:px-6">
+        {!(fromMealPrep && onReturnToMealPrep) && (
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className="text-moss-ink lg:hidden"
+            onClick={onBack}
+            aria-label="Back"
+          >
+            <ArrowLeft className="size-5" />
+          </Button>
+        )}
 
         <button
           type="button"
@@ -87,11 +89,13 @@ export function RecipeTopBar({
           <button
             type="button"
             onClick={onReturnToMealPrep}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-rust/30 bg-[#faeae5] px-3 text-xs font-bold text-rust shadow-2xs transition-colors hover:bg-[#f5dcd4]"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-rust/30 bg-[#faeae5] px-2.5 text-xs font-bold whitespace-nowrap text-rust shadow-2xs transition-colors hover:bg-[#f5dcd4] sm:px-3"
           >
-            <ArrowLeft className="size-3.5" />
-            <Layers className="size-3.5" />
-            <span>Back to Meal Prep</span>
+            <ArrowLeft className="size-3.5 shrink-0" />
+            <Layers className="hidden size-3.5 shrink-0 sm:inline" />
+            <span>
+              <span className="hidden sm:inline">Back to </span>Meal Prep
+            </span>
           </button>
         )}
 

@@ -416,7 +416,7 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
   const effectiveSidebarMode = activePath && fromMealPrep ? 'meal-prep' : mode
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh w-full overflow-x-clip bg-background">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 border-r border-sidebar-border bg-sidebar lg:block">
         <DiscoverSidebar
           mode={effectiveSidebarMode}
@@ -444,13 +444,13 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
         {!recipe && (
           <header
             dir="ltr"
-            className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-moss/75 bg-[#e6ece8]/90 px-4 py-2.5 backdrop-blur-md lg:hidden"
+            className="sticky top-0 z-30 flex w-full max-w-full items-center justify-between gap-2 border-b border-moss/75 bg-[#e6ece8]/90 px-3.5 py-2 backdrop-blur-md sm:px-6 lg:hidden"
           >
-            <AppLogo onClick={resetFeed} />
+            <AppLogo onClick={resetFeed} compactOnMobile />
             <div
               role="tablist"
               aria-label="Website section"
-              className="inline-flex items-center gap-1 rounded-xl border border-moss-deep/60 bg-sidebar-accent/80 p-1"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-moss-deep/60 bg-sidebar-accent/80 p-1"
             >
               <button
                 type="button"
@@ -458,13 +458,13 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
                 aria-selected={mode === 'recipes'}
                 onClick={() => switchSectionMode('recipes')}
                 className={cn(
-                  'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-all',
+                  'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-all',
                   mode === 'recipes'
                     ? 'bg-card text-rust shadow-2xs'
                     : 'text-moss-ink/85',
                 )}
               >
-                <BookOpen className="size-3.5" />
+                <BookOpen className="size-3.5 shrink-0" />
                 <span>Recipes</span>
               </button>
               <button
@@ -473,13 +473,13 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
                 aria-selected={mode === 'meal-prep'}
                 onClick={() => switchSectionMode('meal-prep')}
                 className={cn(
-                  'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-all',
+                  'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap transition-all',
                   mode === 'meal-prep'
                     ? 'bg-rust text-cream shadow-2xs'
                     : 'text-moss-ink/85',
                 )}
               >
-                <Layers className="size-3.5" />
+                <Layers className="size-3.5 shrink-0" />
                 <span>Meal Prep</span>
                 {mealPrepHandCount.filled > 0 && (
                   <span

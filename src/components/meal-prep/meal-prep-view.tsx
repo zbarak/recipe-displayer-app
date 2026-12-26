@@ -385,7 +385,7 @@ export function MealPrepView({
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-7 px-4 pt-6 pb-12 animate-in fade-in duration-300 sm:px-6 sm:pt-9 lg:gap-8 lg:px-10 lg:py-11">
         {/* Editorial Hero Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col items-start gap-2 text-left">
+          <div className="flex min-w-0 flex-col items-start gap-2 text-left">
             <span className="text-[11px] font-bold tracking-[0.18em] text-primary uppercase">
               Weekly Deck Builder
             </span>
@@ -402,12 +402,12 @@ export function MealPrepView({
           <Button
             onClick={() => setSummaryOpen(true)}
             disabled={filledCount === 0}
-            className="h-11 rounded-2xl bg-rust px-5 text-sm font-semibold text-cream shadow-sm hover:bg-rust/90 disabled:opacity-45"
+            className="h-11 w-full justify-center rounded-2xl bg-rust px-4 text-xs font-semibold text-cream shadow-sm hover:bg-rust/90 disabled:opacity-45 sm:w-auto sm:px-5 sm:text-sm"
           >
-            <ClipboardList className="size-4" />
-            <span>Deck Summary &amp; Ingredients</span>
+            <ClipboardList className="size-4 shrink-0" />
+            <span className="truncate">Deck Summary &amp; Ingredients</span>
             {summary.shared.length > 0 && (
-              <span className="ml-1 rounded-full bg-cream/20 px-2 py-0.5 text-xs font-bold">
+              <span className="ml-1 shrink-0 rounded-full bg-cream/20 px-2 py-0.5 text-xs font-bold">
                 {summary.shared.length} shared
               </span>
             )}
@@ -869,7 +869,7 @@ export function MealPrepView({
           {/* Filter Controls Bar */}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             {/* Suit Tabs */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <div className="no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
               {(
                 [
                   { id: 'all', label: 'All Cards', pip: '🃏' },
