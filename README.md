@@ -22,13 +22,17 @@ The interface features an editorial cookbook aesthetic (originally scaffolded wi
 ## 3. Repository Ecosystem
 This project spans two GitHub repositories:
 1. **`recipe-displayer-app`** (`recipe-displayer` locally): The React/Vite frontend application and recipe scraping utilities.
-2. **`my-recipe-data`**: The JSON recipe database, organized into six top-level category folders alongside a root `_index.json` catalog:
-   * `Breads & Doughs/`
-   * `Breakfast & Pastries/`
-   * `Cakes & Tarts/`
-   * `Cookies/`
+2. **`my-recipe-data`**: The JSON recipe database, organized into ten top-level category folders alongside a root `_index.json` catalog:
+   * `Cakes/`
+   * `Pies, Tarts & Crumbles/`
+   * `Cookies & Bites/`
+   * `Sweet Pastries/`
+   * `Breads & Rolls/`
    * `Savory Mains/`
-   * `Soups & Sides/`
+   * `Soups/`
+   * `Sides/`
+   * `Basics, Doughs & Fillings/`
+   * `Ice Cream/`
 
 ---
 
@@ -79,7 +83,7 @@ Every recipe file in `my-recipe-data` follows the schema typed in `src/lib/recip
   "title": "String (English title; supports Hebrew)",
   "hebrew_title": "String (Optional Hebrew title)",
   "description": "String",
-  "category": "String ('Cookies' | 'Cakes & Tarts' | 'Breakfast & Pastries' | 'Breads & Doughs' | 'Savory Mains' | 'Soups & Sides')",
+  "category": "String ('Cakes' | 'Pies, Tarts & Crumbles' | 'Cookies & Bites' | 'Sweet Pastries' | 'Breads & Rolls' | 'Savory Mains' | 'Soups' | 'Sides' | 'Basics, Doughs & Fillings' | 'Ice Cream')",
   "tags": ["Array", "of", "Strings"],
   "images": ["Array of Cloudinary URL Strings"],
   "original_url": "String (Optional URL to original source)",

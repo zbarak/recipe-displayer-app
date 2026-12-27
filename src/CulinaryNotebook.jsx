@@ -19,12 +19,16 @@ const RECENT_STORAGE_KEY = 'culinary-notebook:recent-recipes'
 const MAX_RECENT = 6
 
 const CATEGORY_ORDER = [
-  'Cookies',
-  'Cakes & Tarts',
-  'Breakfast & Pastries',
-  'Breads & Doughs',
+  'Cakes',
+  'Pies, Tarts & Crumbles',
+  'Cookies & Bites',
+  'Sweet Pastries',
+  'Breads & Rolls',
   'Savory Mains',
-  'Soups & Sides',
+  'Soups',
+  'Sides',
+  'Basics, Doughs & Fillings',
+  'Ice Cream',
 ]
 
 function readInitialRecentIds(initialActivePath) {
@@ -101,13 +105,13 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
     })
   }, [])
 
-  const mealPrepHandCount = useMemo(
-    () => ({
-      filled: deckState.slots.filter((s) => Boolean(s.cardId)).length,
+  const mealPrepHandCount = useMemo(() => {
+    const validIds = mealPrepLoading ? null : new Set(mealPrepCards.map((c) => c.id))
+    return {
+      filled: deckState.slots.filter((s) => Boolean(s.cardId) && (!validIds || validIds.has(s.cardId))).length,
       total: deckState.slots.length,
-    }),
-    [deckState.slots],
-  )
+    }
+  }, [deckState.slots, mealPrepCards, mealPrepLoading])
 
   const suitSidebarItems = useMemo(
     () => [
@@ -285,10 +289,22 @@ export default function CulinaryNotebook({ recipeList, selectedRecipe, activePat
     [folders],
   )
 
-  // 3. Resolve recently viewed recipes against loaded index
+  // 3. Resolve recently viewed recipes against loaded index (auto-migrating moved folder paths by filename)
   const recentRecipes = useMemo(() => {
     const byId = new Map(allRecipes.map((r) => [r.id, r]))
-    return recentIds.map((id) => byId.get(id)).filter(Boolean)
+    const byFilename = new Map(
+      allRecipes.map((r) => [String(r.id || '').split('/').pop(), r]),
+    )
+    const seen = new Set()
+    const resolved = []
+    for (const id of recentIds) {
+      const rec = byId.get(id) || byFilename.get(String(id || '').split('/').pop())
+      if (rec && !seen.has(rec.id)) {
+        seen.add(rec.id)
+        resolved.push(rec)
+      }
+    }
+    return resolved
   }, [allRecipes, recentIds])
 
   // 4. Filter recipes

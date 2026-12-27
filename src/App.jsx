@@ -8,7 +8,7 @@ function App() {
   const [selectedRecipe, setSelectedRecipe] = useState(null)
   const [error, setError] = useState(null)
 
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const activePath = searchParams.get('recipe')
 
   // 1. Fetch the list of all recipes on load
@@ -24,7 +24,7 @@ function App() {
     fetchTree()
   }, [])
 
-  // 2. Fetch the specific recipe when URL changes
+  // 2. Fetch the specific recipe when URL changes (auto-resolving old category folder bookmarks by filename)
   useEffect(() => {
     const fetchRecipe = async () => {
       setSelectedRecipe(null)
@@ -33,15 +33,33 @@ function App() {
         return
       }
 
+      let resolvedPath = activePath
+      if (recipeList.length > 0 && !recipeList.some((r) => r.id === activePath)) {
+        const targetFile = activePath.split('/').pop()
+        const movedMatch = recipeList.find((r) => String(r.id || '').split('/').pop() === targetFile)
+        if (movedMatch) {
+          resolvedPath = movedMatch.id
+          setSearchParams(
+            (prev) => {
+              const next = new URLSearchParams(prev)
+              next.set('recipe', movedMatch.id)
+              return next
+            },
+            { replace: true },
+          )
+        }
+      }
+
       try {
-        const data = await fetchRepoJson(activePath)
+        const data = await fetchRepoJson(resolvedPath)
         setSelectedRecipe(data)
+        setError(null)
       } catch (err) {
         setError(err.message)
       }
     }
     fetchRecipe()
-  }, [activePath])
+  }, [activePath, recipeList, setSearchParams])
 
   if (error) return <div style={{ color: 'red', padding: '20px' }}>Error: {error}</div>
 

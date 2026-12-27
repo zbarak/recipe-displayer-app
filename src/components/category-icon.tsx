@@ -1,23 +1,29 @@
 import {
+  Cake,
   CakeSlice,
   Cookie,
   CookingPot,
   Croissant,
   Folder,
   IceCreamCone,
+  Layers,
   LayoutGrid,
+  Salad,
   Soup,
   Wheat,
   type LucideIcon,
 } from 'lucide-react'
 
 const icons: Record<string, LucideIcon> = {
-  'Breads & Doughs': Wheat,
-  'Breakfast & Pastries': Croissant,
-  'Cakes & Tarts': CakeSlice,
-  Cookies: Cookie,
+  Cakes: Cake,
+  'Pies, Tarts & Crumbles': CakeSlice,
+  'Cookies & Bites': Cookie,
+  'Sweet Pastries': Croissant,
+  'Breads & Rolls': Wheat,
   'Savory Mains': CookingPot,
-  'Soups & Sides': Soup,
+  Soups: Soup,
+  Sides: Salad,
+  'Basics, Doughs & Fillings': Layers,
   'Ice Cream': IceCreamCone,
 }
 

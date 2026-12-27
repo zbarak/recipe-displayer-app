@@ -207,6 +207,17 @@ export function createDefaultSlots(defaultSuits: SuitId[] = ['protein', 'protein
   }))
 }
 
+const RENAMED_CARD_IDS: Record<string, string | null> = {
+  'steamed-bao-buns-包子': 'steamed-bao-buns',
+  'quinoa-beet-patties': null,
+  'ultra-crispy-smashed-potatoes-recipetineats': null,
+}
+
+function normalizePersistedCardId(rawId: unknown): string | null {
+  if (typeof rawId !== 'string' || !rawId) return null
+  return rawId in RENAMED_CARD_IDS ? RENAMED_CARD_IDS[rawId] : rawId
+}
+
 export function readPersistedMealPrepState(defaultSuits?: SuitId[]): PersistedMealPrepState {
   const fallback: PersistedMealPrepState = {
     slots: createDefaultSlots(defaultSuits),
@@ -227,7 +238,7 @@ export function readPersistedMealPrepState(defaultSuits?: SuitId[]): PersistedMe
         ? parsed.slots.map((s: Partial<DeckSlot>, idx: number) => ({
             uid: typeof s.uid === 'string' && s.uid ? s.uid : `restored-slot-${idx}`,
             expectedSuit: (s.expectedSuit as SuitId) || 'any',
-            cardId: typeof s.cardId === 'string' ? s.cardId : null,
+            cardId: normalizePersistedCardId(s.cardId),
           }))
         : fallback.slots
 
@@ -235,7 +246,17 @@ export function readPersistedMealPrepState(defaultSuits?: SuitId[]): PersistedMe
       slots,
       loadedFavoriteId: typeof parsed.loadedFavoriteId === 'string' ? parsed.loadedFavoriteId : null,
       isModifiedFromFavorite: Boolean(parsed.isModifiedFromFavorite),
-      customFavorites: Array.isArray(parsed.customFavorites) ? parsed.customFavorites : [],
+      customFavorites: Array.isArray(parsed.customFavorites)
+        ? parsed.customFavorites.map((fav: MealPrepFavoriteDeck) => ({
+            ...fav,
+            slots: Array.isArray(fav.slots)
+              ? fav.slots.map((sl) => ({
+                  ...sl,
+                  card_id: normalizePersistedCardId(sl.card_id),
+                }))
+              : [],
+          }))
+        : [],
       checkedIngredients:
         parsed.checkedIngredients && typeof parsed.checkedIngredients === 'object'
           ? parsed.checkedIngredients

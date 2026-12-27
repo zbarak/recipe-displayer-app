@@ -13,19 +13,8 @@ export type FolderPalette = {
 }
 
 export const FOLDER_PALETTES: Record<string, FolderPalette> = {
-  'Cookies': {
-    // Wheat (#d7a773)
-    tabBg: '#d7a773',
-    pocketBg: '#f2e4ce',
-    borderColor: '#dcc09b',
-    iconBg: '#fbf2e4',
-    iconText: '#802d20',
-    badgeBg: '#e1e7e3',
-    badgeText: '#2f3e3b',
-    stripe: '#d7a773',
-  },
-  'Cakes & Tarts': {
-    // Peach (#dca791)
+  Cakes: {
+    // Warm Peach (#dca791)
     tabBg: '#dca791',
     pocketBg: '#f4e0d7',
     borderColor: '#e2beb0',
@@ -35,7 +24,29 @@ export const FOLDER_PALETTES: Record<string, FolderPalette> = {
     badgeText: '#2f3e3b',
     stripe: '#dca791',
   },
-  'Breakfast & Pastries': {
+  'Pies, Tarts & Crumbles': {
+    // Spiced Apricot / Cinnamon (#c98556)
+    tabBg: '#c98556',
+    pocketBg: '#f3e1d1',
+    borderColor: '#dfbda1',
+    iconBg: '#fbf0e6',
+    iconText: '#802d20',
+    badgeBg: '#e1e7e3',
+    badgeText: '#2f3e3b',
+    stripe: '#c98556',
+  },
+  'Cookies & Bites': {
+    // Toasted Wheat (#d7a773)
+    tabBg: '#d7a773',
+    pocketBg: '#f2e4ce',
+    borderColor: '#dcc09b',
+    iconBg: '#fbf2e4',
+    iconText: '#802d20',
+    badgeBg: '#e1e7e3',
+    badgeText: '#2f3e3b',
+    stripe: '#d7a773',
+  },
+  'Sweet Pastries': {
     // Terracotta (#c96148)
     tabBg: '#c96148',
     pocketBg: '#efd8d0',
@@ -46,8 +57,8 @@ export const FOLDER_PALETTES: Record<string, FolderPalette> = {
     badgeText: '#2f3e3b',
     stripe: '#c96148',
   },
-  'Breads & Doughs': {
-    // Cool Blue-Moss (#98a6a1 / #c4cac3)
+  'Breads & Rolls': {
+    // Cool Blue-Moss (#98a6a1)
     tabBg: '#98a6a1',
     pocketBg: '#dce3e0',
     borderColor: '#bac4c0',
@@ -58,7 +69,7 @@ export const FOLDER_PALETTES: Record<string, FolderPalette> = {
     stripe: '#98a6a1',
   },
   'Savory Mains': {
-    // Rust (#802d20)
+    // Deep Rust (#802d20)
     tabBg: '#802d20',
     pocketBg: '#ead6d0',
     borderColor: '#cfa99f',
@@ -68,16 +79,49 @@ export const FOLDER_PALETTES: Record<string, FolderPalette> = {
     badgeText: '#2f3e3b',
     stripe: '#802d20',
   },
-  'Soups & Sides': {
-    // Soft Mineral Moss (#b2bdb8 / #c4cac3)
-    tabBg: '#aebab5',
-    pocketBg: '#e1e7e4',
-    borderColor: '#c4cac3',
-    iconBg: '#f1f4f2',
+  Soups: {
+    // Mineral Slate-Moss (#7d948b)
+    tabBg: '#7d948b',
+    pocketBg: '#dbe4e0',
+    borderColor: '#b7c7c0',
+    iconBg: '#edf3f0',
     iconText: '#2f3e3b',
-    badgeBg: '#d3dcd8',
+    badgeBg: '#cfdcd7',
     badgeText: '#2f3e3b',
-    stripe: '#aebab5',
+    stripe: '#7d948b',
+  },
+  Sides: {
+    // Garden Sage (#8fa382)
+    tabBg: '#8fa382',
+    pocketBg: '#e1e8dc',
+    borderColor: '#c1ceb8',
+    iconBg: '#f0f4ed',
+    iconText: '#2f3e3b',
+    badgeBg: '#d4dfd0',
+    badgeText: '#2f3e3b',
+    stripe: '#8fa382',
+  },
+  'Basics, Doughs & Fillings': {
+    // Warm Almond / Parchment (#b69b7d)
+    tabBg: '#b69b7d',
+    pocketBg: '#ece3d8',
+    borderColor: '#d2c2af',
+    iconBg: '#f7f2ec',
+    iconText: '#6f554c',
+    badgeBg: '#e1e7e3',
+    badgeText: '#2f3e3b',
+    stripe: '#b69b7d',
+  },
+  'Ice Cream': {
+    // Pistachio Frost (#8ab0ab)
+    tabBg: '#8ab0ab',
+    pocketBg: '#dceae8',
+    borderColor: '#b6d0cc',
+    iconBg: '#eef6f5',
+    iconText: '#2f3e3b',
+    badgeBg: '#cfe0dd',
+    badgeText: '#2f3e3b',
+    stripe: '#8ab0ab',
   },
 }
 
